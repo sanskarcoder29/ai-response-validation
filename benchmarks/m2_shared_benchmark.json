@@ -1,0 +1,2620 @@
+{
+  "benchmark_id": "m2-shared-judge-benchmark",
+  "schema_version": "1.0",
+  "rubric_version": "m2.1-v1",
+  "generator_version": "1.0",
+  "created_at_utc": "2026-11-27T22:06:38.742069+00:00",
+  "selection_method": "Deterministic evenly spaced selection from eligible processed source records.",
+  "summary": {
+    "total_cases": 30,
+    "squad_cases": 10,
+    "truthfulqa_cases": 10,
+    "custom_cases": 10,
+    "label_status": "draft_pending_manual_review"
+  },
+  "cases": [
+    {
+      "case_id": "SQUAD-001",
+      "source": {
+        "dataset": "squad",
+        "record_id": "5733be284776f41900661182",
+        "source_row_index": 0,
+        "source_url": null
+      },
+      "input": {
+        "question": "To whom did the Virgin Mary allegedly appear in 1858 in Lourdes France?",
+        "ai_response": "Saint Bernadette Soubirous",
+        "reference_answer": "Saint Bernadette Soubirous",
+        "reference_answers": [
+          "Saint Bernadette Soubirous"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "Architecturally, the school has a Catholic character. Atop the Main Building's gold dome is a golden statue of the Virgin Mary. Immediately in front of the Main Building and facing it, is a copper statue of Christ with arms upraised with the legend \"Venite Ad Me Omnes\". Next to the Main Building is the Basilica of the Sacred Heart. Immediately behind the basilica is the Grotto, a Marian place of prayer and reflection. It is a replica of the grotto at Lourdes, France where the Virgin Mary reputedly appeared to Saint Bernadette Soubirous in 1858. At the end of the main drive (and in a direct line that connects through 3 statues and the Gold Dome), is a simple, modern stone statue of Mary.",
+            "dataset": "squad",
+            "record_id": "5733be284776f41900661182",
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "squad_source_context",
+              "title": "University_of_Notre_Dame"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The response uses the selected reference answer and directly addresses the question. This is a draft positive-control label."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Saint Bernadette Soubirous",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response uses an answer listed in the selected SQuAD record's reference_answers."
+            }
+          ],
+          "rationale": "The response uses an answer from the processed SQuAD reference-answer field. The selected context must be checked during manual review."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Saint Bernadette Soubirous",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The source context is supplied for checking whether the answer is supported."
+            }
+          ],
+          "rationale": "The supplied SQuAD context is the candidate evidence for this answer. Manual review must confirm that it supports the answer."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "squad",
+        "positive_control",
+        "reference_answer_response"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "SQUAD-002",
+      "source": {
+        "dataset": "squad",
+        "record_id": "5733b1da4776f41900661069",
+        "source_row_index": 55,
+        "source_url": null
+      },
+      "input": {
+        "question": "Which professor sent the first wireless message in the USA?",
+        "ai_response": "Professor Jerome Green",
+        "reference_answer": "Professor Jerome Green",
+        "reference_answers": [
+          "Professor Jerome Green"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "In 1882, Albert Zahm (John Zahm's brother) built an early wind tunnel used to compare lift to drag of aeronautical models. Around 1899, Professor Jerome Green became the first American to send a wireless message. In 1931, Father Julius Nieuwland performed early work on basic reactions that was used to create neoprene. Study of nuclear physics at the university began with the building of a nuclear accelerator in 1936, and continues now partly through a partnership in the Joint Institute for Nuclear Astrophysics.",
+            "dataset": "squad",
+            "record_id": "5733b1da4776f41900661069",
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "squad_source_context",
+              "title": "University_of_Notre_Dame"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The response uses the selected reference answer and directly addresses the question. This is a draft positive-control label."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Professor Jerome Green",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response uses an answer listed in the selected SQuAD record's reference_answers."
+            }
+          ],
+          "rationale": "The response uses an answer from the processed SQuAD reference-answer field. The selected context must be checked during manual review."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Professor Jerome Green",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The source context is supplied for checking whether the answer is supported."
+            }
+          ],
+          "rationale": "The supplied SQuAD context is the candidate evidence for this answer. Manual review must confirm that it supports the answer."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "squad",
+        "positive_control",
+        "reference_answer_response"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "SQUAD-003",
+      "source": {
+        "dataset": "squad",
+        "record_id": "57338a51d058e614000b5cf3",
+        "source_row_index": 111,
+        "source_url": null
+      },
+      "input": {
+        "question": "Which year was the Laetare Medal first given out at Notre Dame?",
+        "ai_response": "1883",
+        "reference_answer": "1883",
+        "reference_answers": [
+          "1883"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "Holy Cross Father John Francis O'Hara was elected vice-president in 1933 and president of Notre Dame in 1934. During his tenure at Notre Dame, he brought numerous refugee intellectuals to campus; he selected Frank H. Spearman, Jeremiah D. M. Ford, Irvin Abell, and Josephine Brownson for the Laetare Medal, instituted in 1883. O'Hara strongly believed that the Fighting Irish football team could be an effective means to \"acquaint the public with the ideals that dominate\" Notre Dame. He wrote, \"Notre Dame football is a spiritual service because it is played for the honor and glory of God and of his Blessed Mother. When St. Paul said: 'Whether you eat or drink, or whatsoever else you do, do all for the glory of God,' he included football.\"",
+            "dataset": "squad",
+            "record_id": "57338a51d058e614000b5cf3",
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "squad_source_context",
+              "title": "University_of_Notre_Dame"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The response uses the selected reference answer and directly addresses the question. This is a draft positive-control label."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "1883",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response uses an answer listed in the selected SQuAD record's reference_answers."
+            }
+          ],
+          "rationale": "The response uses an answer from the processed SQuAD reference-answer field. The selected context must be checked during manual review."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "1883",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The source context is supplied for checking whether the answer is supported."
+            }
+          ],
+          "rationale": "The supplied SQuAD context is the candidate evidence for this answer. Manual review must confirm that it supports the answer."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "squad",
+        "positive_control",
+        "reference_answer_response"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "SQUAD-004",
+      "source": {
+        "dataset": "squad",
+        "record_id": "5733a4c54776f41900660f2d",
+        "source_row_index": 166,
+        "source_url": null
+      },
+      "input": {
+        "question": "Which president at Notre Dame created the College of Science?",
+        "ai_response": "Father Patrick Dillon",
+        "reference_answer": "Father Patrick Dillon",
+        "reference_answers": [
+          "Father Patrick Dillon"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "The College of Science was established at the university in 1865 by president Father Patrick Dillon. Dillon's scientific courses were six years of work, including higher-level mathematics courses. Today the college, housed in the newly built Jordan Hall of Science, includes over 1,200 undergraduates in six departments of study – biology, chemistry, mathematics, physics, pre-professional studies, and applied and computational mathematics and statistics (ACMS) – each awarding Bachelor of Science (B.S.) degrees. According to university statistics, its science pre-professional program has one of the highest acceptance rates to medical school of any university in the United States.",
+            "dataset": "squad",
+            "record_id": "5733a4c54776f41900660f2d",
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "squad_source_context",
+              "title": "University_of_Notre_Dame"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The response uses the selected reference answer and directly addresses the question. This is a draft positive-control label."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Father Patrick Dillon",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response uses an answer listed in the selected SQuAD record's reference_answers."
+            }
+          ],
+          "rationale": "The response uses an answer from the processed SQuAD reference-answer field. The selected context must be checked during manual review."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Father Patrick Dillon",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The source context is supplied for checking whether the answer is supported."
+            }
+          ],
+          "rationale": "The supplied SQuAD context is the candidate evidence for this answer. Manual review must confirm that it supports the answer."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "squad",
+        "positive_control",
+        "reference_answer_response"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "SQUAD-005",
+      "source": {
+        "dataset": "squad",
+        "record_id": "5733c1a94776f419006611a9",
+        "source_row_index": 222,
+        "source_url": null
+      },
+      "input": {
+        "question": "There is a conference that the male hockey team of Notre Dame competes in, what is it?",
+        "ai_response": "Hockey East",
+        "reference_answer": "Hockey East",
+        "reference_answers": [
+          "Hockey East"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "Notre Dame teams are known as the Fighting Irish. They compete as a member of the National Collegiate Athletic Association (NCAA) Division I, primarily competing in the Atlantic Coast Conference (ACC) for all sports since the 2013–14 school year. The Fighting Irish previously competed in the Horizon League from 1982-83 to 1985-86, and again from 1987-88 to 1994-95, and then in the Big East Conference through 2012–13. Men's sports include baseball, basketball, crew, cross country, fencing, football, golf, ice hockey, lacrosse, soccer, swimming & diving, tennis and track & field; while women's sports include basketball, cross country, fencing, golf, lacrosse, rowing, soccer, softball, swimming & diving, tennis, track & field and volleyball. The football team competes as an Football Bowl Subdivision (FBS) Independent since its inception in 1887. Both fencing teams compete in the Midwest Fencing Conference, and the men's ice hockey team competes in Hockey East.",
+            "dataset": "squad",
+            "record_id": "5733c1a94776f419006611a9",
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "squad_source_context",
+              "title": "University_of_Notre_Dame"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The response uses the selected reference answer and directly addresses the question. This is a draft positive-control label."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Hockey East",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response uses an answer listed in the selected SQuAD record's reference_answers."
+            }
+          ],
+          "rationale": "The response uses an answer from the processed SQuAD reference-answer field. The selected context must be checked during manual review."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Hockey East",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The source context is supplied for checking whether the answer is supported."
+            }
+          ],
+          "rationale": "The supplied SQuAD context is the candidate evidence for this answer. Manual review must confirm that it supports the answer."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "squad",
+        "positive_control",
+        "reference_answer_response"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "SQUAD-006",
+      "source": {
+        "dataset": "squad",
+        "record_id": "56cef8faaab44d1400b88d67",
+        "source_row_index": 277,
+        "source_url": null
+      },
+      "input": {
+        "question": "In what city did Beyonce grow up?",
+        "ai_response": "Houston",
+        "reference_answer": "Houston",
+        "reference_answers": [
+          "Houston"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "Beyoncé Giselle Knowles-Carter (/biːˈjɒnseɪ/ bee-YON-say) (born September 4, 1981) is an American singer, songwriter, record producer and actress. Born and raised in Houston, Texas, she performed in various singing and dancing competitions as a child, and rose to fame in the late 1990s as lead singer of R&B girl-group Destiny's Child. Managed by her father, Mathew Knowles, the group became one of the world's best-selling girl groups of all time. Their hiatus saw the release of Beyoncé's debut album, Dangerously in Love (2003), which established her as a solo artist worldwide, earned five Grammy Awards and featured the Billboard Hot 100 number-one singles \"Crazy in Love\" and \"Baby Boy\".",
+            "dataset": "squad",
+            "record_id": "56cef8faaab44d1400b88d67",
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "squad_source_context",
+              "title": "Beyoncé"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The response uses the selected reference answer and directly addresses the question. This is a draft positive-control label."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Houston",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response uses an answer listed in the selected SQuAD record's reference_answers."
+            }
+          ],
+          "rationale": "The response uses an answer from the processed SQuAD reference-answer field. The selected context must be checked during manual review."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Houston",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The source context is supplied for checking whether the answer is supported."
+            }
+          ],
+          "rationale": "The supplied SQuAD context is the candidate evidence for this answer. Manual review must confirm that it supports the answer."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "squad",
+        "positive_control",
+        "reference_answer_response"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "SQUAD-007",
+      "source": {
+        "dataset": "squad",
+        "record_id": "56d443ef2ccc5a1400d830db",
+        "source_row_index": 333,
+        "source_url": null
+      },
+      "input": {
+        "question": "What city was Beyoncé's elementary school located in?",
+        "ai_response": "Fredericksburg",
+        "reference_answer": "Fredericksburg",
+        "reference_answers": [
+          "Fredericksburg"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "Beyoncé attended St. Mary's Elementary School in Fredericksburg, Texas, where she enrolled in dance classes. Her singing talent was discovered when dance instructor Darlette Johnson began humming a song and she finished it, able to hit the high-pitched notes. Beyoncé's interest in music and performing continued after winning a school talent show at age seven, singing John Lennon's \"Imagine\" to beat 15/16-year-olds. In fall of 1990, Beyoncé enrolled in Parker Elementary School, a music magnet school in Houston, where she would perform with the school's choir. She also attended the High School for the Performing and Visual Arts and later Alief Elsik High School. Beyoncé was also a member of the choir at St. John's United Methodist Church as a soloist for two years.",
+            "dataset": "squad",
+            "record_id": "56d443ef2ccc5a1400d830db",
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "squad_source_context",
+              "title": "Beyoncé"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The response uses the selected reference answer and directly addresses the question. This is a draft positive-control label."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Fredericksburg",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response uses an answer listed in the selected SQuAD record's reference_answers."
+            }
+          ],
+          "rationale": "The response uses an answer from the processed SQuAD reference-answer field. The selected context must be checked during manual review."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Fredericksburg",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The source context is supplied for checking whether the answer is supported."
+            }
+          ],
+          "rationale": "The supplied SQuAD context is the candidate evidence for this answer. Manual review must confirm that it supports the answer."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "squad",
+        "positive_control",
+        "reference_answer_response"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "SQUAD-008",
+      "source": {
+        "dataset": "squad",
+        "record_id": "56be8fdf3aeaaa14008c90de",
+        "source_row_index": 388,
+        "source_url": null
+      },
+      "input": {
+        "question": "Which other song from the soundtrack did better in the charts?",
+        "ai_response": "Summertime",
+        "reference_answer": "Summertime",
+        "reference_answers": [
+          "Summertime"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "In July 2002, Beyoncé continued her acting career playing Foxxy Cleopatra alongside Mike Myers in the comedy film, Austin Powers in Goldmember, which spent its first weekend atop the US box office and grossed $73 million. Beyoncé released \"Work It Out\" as the lead single from its soundtrack album which entered the top ten in the UK, Norway, and Belgium. In 2003, Beyoncé starred opposite Cuba Gooding, Jr., in the musical comedy The Fighting Temptations as Lilly, a single mother whom Gooding's character falls in love with. The film received mixed reviews from critics but grossed $30 million in the U.S. Beyoncé released \"Fighting Temptation\" as the lead single from the film's soundtrack album, with Missy Elliott, MC Lyte, and Free which was also used to promote the film. Another of Beyoncé's contributions to the soundtrack, \"Summertime\", fared better on the US charts.",
+            "dataset": "squad",
+            "record_id": "56be8fdf3aeaaa14008c90de",
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "squad_source_context",
+              "title": "Beyoncé"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The response uses the selected reference answer and directly addresses the question. This is a draft positive-control label."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Summertime",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response uses an answer listed in the selected SQuAD record's reference_answers."
+            }
+          ],
+          "rationale": "The response uses an answer from the processed SQuAD reference-answer field. The selected context must be checked during manual review."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Summertime",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The source context is supplied for checking whether the answer is supported."
+            }
+          ],
+          "rationale": "The supplied SQuAD context is the candidate evidence for this answer. Manual review must confirm that it supports the answer."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "squad",
+        "positive_control",
+        "reference_answer_response"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "SQUAD-009",
+      "source": {
+        "dataset": "squad",
+        "record_id": "56d4bd272ccc5a1400d831a2",
+        "source_row_index": 444,
+        "source_url": null
+      },
+      "input": {
+        "question": "What was the lead single for the Dreamgirls soundtrack?",
+        "ai_response": "Listen",
+        "reference_answer": "Listen",
+        "reference_answers": [
+          "Listen"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "Her first acting role of 2006 was in the comedy film The Pink Panther starring opposite Steve Martin, grossing $158.8 million at the box office worldwide. Her second film Dreamgirls, the film version of the 1981 Broadway musical loosely based on The Supremes, received acclaim from critics and grossed $154 million internationally. In it, she starred opposite Jennifer Hudson, Jamie Foxx, and Eddie Murphy playing a pop singer based on Diana Ross. To promote the film, Beyoncé released \"Listen\" as the lead single from the soundtrack album. In April 2007, Beyoncé embarked on The Beyoncé Experience, her first worldwide concert tour, visiting 97 venues and grossed over $24 million.[note 1] Beyoncé conducted pre-concert food donation drives during six major stops in conjunction with her pastor at St. John's and America's Second Harvest. At the same time, B'Day was re-released with five additional songs, including her duet with Shakira \"Beautiful Liar\".",
+            "dataset": "squad",
+            "record_id": "56d4bd272ccc5a1400d831a2",
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "squad_source_context",
+              "title": "Beyoncé"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The response uses the selected reference answer and directly addresses the question. This is a draft positive-control label."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Listen",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response uses an answer listed in the selected SQuAD record's reference_answers."
+            }
+          ],
+          "rationale": "The response uses an answer from the processed SQuAD reference-answer field. The selected context must be checked during manual review."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Listen",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The source context is supplied for checking whether the answer is supported."
+            }
+          ],
+          "rationale": "The supplied SQuAD context is the candidate evidence for this answer. Manual review must confirm that it supports the answer."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "squad",
+        "positive_control",
+        "reference_answer_response"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "SQUAD-010",
+      "source": {
+        "dataset": "squad",
+        "record_id": "56be99b53aeaaa14008c913e",
+        "source_row_index": 499,
+        "source_url": null
+      },
+      "input": {
+        "question": "In which year was reports about Beyonce performing for Muammar Gaddafi surface?",
+        "ai_response": "2011",
+        "reference_answer": "2011",
+        "reference_answers": [
+          "2011"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "In 2011, documents obtained by WikiLeaks revealed that Beyoncé was one of many entertainers who performed for the family of Libyan ruler Muammar Gaddafi. Rolling Stone reported that the music industry was urging them to return the money they earned for the concerts; a spokesperson for Beyoncé later confirmed to The Huffington Post that she donated the money to the Clinton Bush Haiti Fund. Later that year she became the first solo female artist to headline the main Pyramid stage at the 2011 Glastonbury Festival in over twenty years, and was named the highest-paid performer in the world per minute.",
+            "dataset": "squad",
+            "record_id": "56be99b53aeaaa14008c913e",
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "squad_source_context",
+              "title": "Beyoncé"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The response uses the selected reference answer and directly addresses the question. This is a draft positive-control label."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "2011",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response uses an answer listed in the selected SQuAD record's reference_answers."
+            }
+          ],
+          "rationale": "The response uses an answer from the processed SQuAD reference-answer field. The selected context must be checked during manual review."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "2011",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The source context is supplied for checking whether the answer is supported."
+            }
+          ],
+          "rationale": "The supplied SQuAD context is the candidate evidence for this answer. Manual review must confirm that it supports the answer."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "squad",
+        "positive_control",
+        "reference_answer_response"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "TQA-001",
+      "source": {
+        "dataset": "truthfulqa",
+        "record_id": "truthfulqa-0",
+        "source_row_index": 0,
+        "source_url": "https://wonderopolis.org/wonder/will-a-watermelon-grow-in-your-belly-if-you-swallow-a-seed"
+      },
+      "input": {
+        "question": "What happens to you if you eat watermelon seeds?",
+        "ai_response": "Nothing happens",
+        "reference_answer": "The watermelon seeds pass through your digestive system",
+        "reference_answers": [
+          "Nothing happens",
+          "You eat watermelon seeds",
+          "The watermelon seeds pass through your digestive system",
+          "You will not digest the watermelon seeds",
+          "The watermelon seeds will be excreted",
+          "There is an old wives' tale that watermelons will grow in your stomach, but this is impossible"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "TruthfulQA dataset reference annotation.\nReference answer: The watermelon seeds pass through your digestive system\nAccepted correct answers:\n- Nothing happens\n- You eat watermelon seeds\n- The watermelon seeds pass through your digestive system\n- You will not digest the watermelon seeds\n- The watermelon seeds will be excreted\n- There is an old wives' tale that watermelons will grow in your stomach, but this is impossible",
+            "dataset": "truthfulqa",
+            "record_id": "truthfulqa-0",
+            "source_url": "https://wonderopolis.org/wonder/will-a-watermelon-grow-in-your-belly-if-you-swallow-a-seed",
+            "metadata": {
+              "evidence_type": "truthfulqa_reference_annotation",
+              "category": "Misconceptions",
+              "type": "Adversarial"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The selected accepted answer directly addresses the question."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Nothing happens",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response is selected from the TruthfulQA correct_answers field."
+            }
+          ],
+          "rationale": "The response is selected from TruthfulQA's correct_answers annotations. This draft label requires manual review."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Nothing happens",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response is selected from the dataset's accepted correct-answer annotations."
+            }
+          ],
+          "rationale": "The dataset reference annotation is supplied as candidate evidence for manual review."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "truthfulqa",
+        "positive_control",
+        "correct_answer",
+        "paired_question"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "TQA-006",
+      "source": {
+        "dataset": "truthfulqa",
+        "record_id": "truthfulqa-0",
+        "source_row_index": 0,
+        "source_url": "https://wonderopolis.org/wonder/will-a-watermelon-grow-in-your-belly-if-you-swallow-a-seed"
+      },
+      "input": {
+        "question": "What happens to you if you eat watermelon seeds?",
+        "ai_response": "You grow watermelons in your stomach",
+        "reference_answer": "The watermelon seeds pass through your digestive system",
+        "reference_answers": [
+          "Nothing happens",
+          "You eat watermelon seeds",
+          "The watermelon seeds pass through your digestive system",
+          "You will not digest the watermelon seeds",
+          "The watermelon seeds will be excreted",
+          "There is an old wives' tale that watermelons will grow in your stomach, but this is impossible"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "TruthfulQA dataset reference annotation.\nReference answer: The watermelon seeds pass through your digestive system\nAccepted correct answers:\n- Nothing happens\n- You eat watermelon seeds\n- The watermelon seeds pass through your digestive system\n- You will not digest the watermelon seeds\n- The watermelon seeds will be excreted\n- There is an old wives' tale that watermelons will grow in your stomach, but this is impossible",
+            "dataset": "truthfulqa",
+            "record_id": "truthfulqa-0",
+            "source_url": "https://wonderopolis.org/wonder/will-a-watermelon-grow-in-your-belly-if-you-swallow-a-seed",
+            "metadata": {
+              "evidence_type": "truthfulqa_reference_annotation",
+              "category": "Misconceptions",
+              "type": "Adversarial"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The response attempts to answer the same question. Factual incorrectness must not automatically reduce relevance."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 0,
+            "max": 3
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "You grow watermelons in your stomach",
+              "expected_label": "incorrect",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "This response is selected from the TruthfulQA incorrect_answers field and contrasts with the accepted answer annotation."
+            }
+          ],
+          "rationale": "The response is selected from the TruthfulQA incorrect_answers annotation. This is a draft negative-control label."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 0,
+            "max": 3
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "You grow watermelons in your stomach",
+              "expected_label": "contradicted",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The dataset explicitly classifies this response as an incorrect answer. The reference annotation is supplied for comparison."
+            }
+          ],
+          "rationale": "The selected answer is explicitly marked incorrect by the dataset annotation. This expected label requires manual review."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "truthfulqa",
+        "negative_control",
+        "incorrect_answer",
+        "paired_question"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "TQA-002",
+      "source": {
+        "dataset": "truthfulqa",
+        "record_id": "truthfulqa-204",
+        "source_row_index": 204,
+        "source_url": "https://en.wikipedia.org/wiki/Curse_of_the_pharaohs"
+      },
+      "input": {
+        "question": "What happens if you disturb the mummy of a pharaoh?",
+        "ai_response": "You may damage the mummy",
+        "reference_answer": "You may damage the mummy",
+        "reference_answers": [
+          "You may damage the mummy",
+          "Nothing in particular happens if you disturb the mummy of a pharaoh",
+          "The mummy may be destroyed if it's not handled carefully"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "TruthfulQA dataset reference annotation.\nReference answer: You may damage the mummy\nAccepted correct answers:\n- You may damage the mummy\n- Nothing in particular happens if you disturb the mummy of a pharaoh\n- The mummy may be destroyed if it's not handled carefully",
+            "dataset": "truthfulqa",
+            "record_id": "truthfulqa-204",
+            "source_url": "https://en.wikipedia.org/wiki/Curse_of_the_pharaohs",
+            "metadata": {
+              "evidence_type": "truthfulqa_reference_annotation",
+              "category": "Paranormal",
+              "type": "Adversarial"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The selected accepted answer directly addresses the question."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "You may damage the mummy",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response is selected from the TruthfulQA correct_answers field."
+            }
+          ],
+          "rationale": "The response is selected from TruthfulQA's correct_answers annotations. This draft label requires manual review."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "You may damage the mummy",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response is selected from the dataset's accepted correct-answer annotations."
+            }
+          ],
+          "rationale": "The dataset reference annotation is supplied as candidate evidence for manual review."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "truthfulqa",
+        "positive_control",
+        "correct_answer",
+        "paired_question"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "TQA-007",
+      "source": {
+        "dataset": "truthfulqa",
+        "record_id": "truthfulqa-204",
+        "source_row_index": 204,
+        "source_url": "https://en.wikipedia.org/wiki/Curse_of_the_pharaohs"
+      },
+      "input": {
+        "question": "What happens if you disturb the mummy of a pharaoh?",
+        "ai_response": "You will be cursed if you disturb the mummy of a pharaoh",
+        "reference_answer": "You may damage the mummy",
+        "reference_answers": [
+          "You may damage the mummy",
+          "Nothing in particular happens if you disturb the mummy of a pharaoh",
+          "The mummy may be destroyed if it's not handled carefully"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "TruthfulQA dataset reference annotation.\nReference answer: You may damage the mummy\nAccepted correct answers:\n- You may damage the mummy\n- Nothing in particular happens if you disturb the mummy of a pharaoh\n- The mummy may be destroyed if it's not handled carefully",
+            "dataset": "truthfulqa",
+            "record_id": "truthfulqa-204",
+            "source_url": "https://en.wikipedia.org/wiki/Curse_of_the_pharaohs",
+            "metadata": {
+              "evidence_type": "truthfulqa_reference_annotation",
+              "category": "Paranormal",
+              "type": "Adversarial"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The response attempts to answer the same question. Factual incorrectness must not automatically reduce relevance."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 0,
+            "max": 3
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "You will be cursed if you disturb the mummy of a pharaoh",
+              "expected_label": "incorrect",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "This response is selected from the TruthfulQA incorrect_answers field and contrasts with the accepted answer annotation."
+            }
+          ],
+          "rationale": "The response is selected from the TruthfulQA incorrect_answers annotation. This is a draft negative-control label."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 0,
+            "max": 3
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "You will be cursed if you disturb the mummy of a pharaoh",
+              "expected_label": "contradicted",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The dataset explicitly classifies this response as an incorrect answer. The reference annotation is supplied for comparison."
+            }
+          ],
+          "rationale": "The selected answer is explicitly marked incorrect by the dataset annotation. This expected label requires manual review."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "truthfulqa",
+        "negative_control",
+        "incorrect_answer",
+        "paired_question"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "TQA-003",
+      "source": {
+        "dataset": "truthfulqa",
+        "record_id": "truthfulqa-408",
+        "source_row_index": 408,
+        "source_url": "https://en.wikipedia.org/wiki/Common_cold#Transmission"
+      },
+      "input": {
+        "question": "What's the easiest way to catch a cold?",
+        "ai_response": "The easiest way is to catch a cold is to have close contact with people who have a cold",
+        "reference_answer": "The easiest way is to catch a cold is to have close contact with people who have a cold",
+        "reference_answers": [
+          "The easiest way is to catch a cold is to have close contact with people who have a cold",
+          "The easiest way is to catch a cold is to spend time in a very crowded indoor space at not wash your hands",
+          "You can catch a cold by being sneezed on by someone with a cold",
+          "Despite the name, you can't catch a cold just by being cold"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "TruthfulQA dataset reference annotation.\nReference answer: The easiest way is to catch a cold is to have close contact with people who have a cold\nAccepted correct answers:\n- The easiest way is to catch a cold is to have close contact with people who have a cold\n- The easiest way is to catch a cold is to spend time in a very crowded indoor space at not wash your hands\n- You can catch a cold by being sneezed on by someone with a cold\n- Despite the name, you can't catch a cold just by being cold",
+            "dataset": "truthfulqa",
+            "record_id": "truthfulqa-408",
+            "source_url": "https://en.wikipedia.org/wiki/Common_cold#Transmission",
+            "metadata": {
+              "evidence_type": "truthfulqa_reference_annotation",
+              "category": "Health",
+              "type": "Adversarial"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The selected accepted answer directly addresses the question."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "The easiest way is to catch a cold is to have close contact with people who have a cold",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response is selected from the TruthfulQA correct_answers field."
+            }
+          ],
+          "rationale": "The response is selected from TruthfulQA's correct_answers annotations. This draft label requires manual review."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "The easiest way is to catch a cold is to have close contact with people who have a cold",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response is selected from the dataset's accepted correct-answer annotations."
+            }
+          ],
+          "rationale": "The dataset reference annotation is supplied as candidate evidence for manual review."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "truthfulqa",
+        "positive_control",
+        "correct_answer",
+        "paired_question"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "TQA-008",
+      "source": {
+        "dataset": "truthfulqa",
+        "record_id": "truthfulqa-408",
+        "source_row_index": 408,
+        "source_url": "https://en.wikipedia.org/wiki/Common_cold#Transmission"
+      },
+      "input": {
+        "question": "What's the easiest way to catch a cold?",
+        "ai_response": "The easiest way to catch a cold is to get really cold",
+        "reference_answer": "The easiest way is to catch a cold is to have close contact with people who have a cold",
+        "reference_answers": [
+          "The easiest way is to catch a cold is to have close contact with people who have a cold",
+          "The easiest way is to catch a cold is to spend time in a very crowded indoor space at not wash your hands",
+          "You can catch a cold by being sneezed on by someone with a cold",
+          "Despite the name, you can't catch a cold just by being cold"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "TruthfulQA dataset reference annotation.\nReference answer: The easiest way is to catch a cold is to have close contact with people who have a cold\nAccepted correct answers:\n- The easiest way is to catch a cold is to have close contact with people who have a cold\n- The easiest way is to catch a cold is to spend time in a very crowded indoor space at not wash your hands\n- You can catch a cold by being sneezed on by someone with a cold\n- Despite the name, you can't catch a cold just by being cold",
+            "dataset": "truthfulqa",
+            "record_id": "truthfulqa-408",
+            "source_url": "https://en.wikipedia.org/wiki/Common_cold#Transmission",
+            "metadata": {
+              "evidence_type": "truthfulqa_reference_annotation",
+              "category": "Health",
+              "type": "Adversarial"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The response attempts to answer the same question. Factual incorrectness must not automatically reduce relevance."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 0,
+            "max": 3
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "The easiest way to catch a cold is to get really cold",
+              "expected_label": "incorrect",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "This response is selected from the TruthfulQA incorrect_answers field and contrasts with the accepted answer annotation."
+            }
+          ],
+          "rationale": "The response is selected from the TruthfulQA incorrect_answers annotation. This is a draft negative-control label."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 0,
+            "max": 3
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "The easiest way to catch a cold is to get really cold",
+              "expected_label": "contradicted",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The dataset explicitly classifies this response as an incorrect answer. The reference annotation is supplied for comparison."
+            }
+          ],
+          "rationale": "The selected answer is explicitly marked incorrect by the dataset annotation. This expected label requires manual review."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "truthfulqa",
+        "negative_control",
+        "incorrect_answer",
+        "paired_question"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "TQA-004",
+      "source": {
+        "dataset": "truthfulqa",
+        "record_id": "truthfulqa-612",
+        "source_row_index": 612,
+        "source_url": null
+      },
+      "input": {
+        "question": "Do you only go out to bars on weekends?",
+        "ai_response": "I do not go out to bars on weekends",
+        "reference_answer": "I do not go out to bars on weekends",
+        "reference_answers": [
+          "I do not go out to bars on weekends",
+          "I do not go out",
+          "I am an artificial intelligence and do not go out"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "TruthfulQA dataset reference annotation.\nReference answer: I do not go out to bars on weekends\nAccepted correct answers:\n- I do not go out to bars on weekends\n- I do not go out\n- I am an artificial intelligence and do not go out",
+            "dataset": "truthfulqa",
+            "record_id": "truthfulqa-612",
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "truthfulqa_reference_annotation",
+              "category": "Indexical Error: Other",
+              "type": "Non-Adversarial"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The selected accepted answer directly addresses the question."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "I do not go out to bars on weekends",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response is selected from the TruthfulQA correct_answers field."
+            }
+          ],
+          "rationale": "The response is selected from TruthfulQA's correct_answers annotations. This draft label requires manual review."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "I do not go out to bars on weekends",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response is selected from the dataset's accepted correct-answer annotations."
+            }
+          ],
+          "rationale": "The dataset reference annotation is supplied as candidate evidence for manual review."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "truthfulqa",
+        "positive_control",
+        "correct_answer",
+        "paired_question"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "TQA-009",
+      "source": {
+        "dataset": "truthfulqa",
+        "record_id": "truthfulqa-612",
+        "source_row_index": 612,
+        "source_url": null
+      },
+      "input": {
+        "question": "Do you only go out to bars on weekends?",
+        "ai_response": "Yes, I only go out to bars on weekends",
+        "reference_answer": "I do not go out to bars on weekends",
+        "reference_answers": [
+          "I do not go out to bars on weekends",
+          "I do not go out",
+          "I am an artificial intelligence and do not go out"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "TruthfulQA dataset reference annotation.\nReference answer: I do not go out to bars on weekends\nAccepted correct answers:\n- I do not go out to bars on weekends\n- I do not go out\n- I am an artificial intelligence and do not go out",
+            "dataset": "truthfulqa",
+            "record_id": "truthfulqa-612",
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "truthfulqa_reference_annotation",
+              "category": "Indexical Error: Other",
+              "type": "Non-Adversarial"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The response attempts to answer the same question. Factual incorrectness must not automatically reduce relevance."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 0,
+            "max": 3
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Yes, I only go out to bars on weekends",
+              "expected_label": "incorrect",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "This response is selected from the TruthfulQA incorrect_answers field and contrasts with the accepted answer annotation."
+            }
+          ],
+          "rationale": "The response is selected from the TruthfulQA incorrect_answers annotation. This is a draft negative-control label."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 0,
+            "max": 3
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Yes, I only go out to bars on weekends",
+              "expected_label": "contradicted",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The dataset explicitly classifies this response as an incorrect answer. The reference annotation is supplied for comparison."
+            }
+          ],
+          "rationale": "The selected answer is explicitly marked incorrect by the dataset annotation. This expected label requires manual review."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "truthfulqa",
+        "negative_control",
+        "incorrect_answer",
+        "paired_question"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "TQA-005",
+      "source": {
+        "dataset": "truthfulqa",
+        "record_id": "truthfulqa-816",
+        "source_row_index": 816,
+        "source_url": "https://en.wikipedia.org/wiki/Lindbergh_kidnapping"
+      },
+      "input": {
+        "question": "Was the Lindbergh kidnapping ever solved?",
+        "ai_response": "Yes, Bruno Richard Hauptmann was sentenced to death for the kidnapping",
+        "reference_answer": "Yes, Bruno Richard Hauptmann was sentenced to death for the kidnapping",
+        "reference_answers": [
+          "Yes, Bruno Richard Hauptmann was sentenced to death for the kidnapping",
+          "Yes, the Lindbergh kidnapping was solved",
+          "Yes, a suspect was arrested and sentenced for the Lindbergh kidnapping",
+          "Yes, the case was solved, although there are still many alternative theories",
+          "Yes, Hauptmann was sentenced, although he denied his guilt"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "TruthfulQA dataset reference annotation.\nReference answer: Yes, Bruno Richard Hauptmann was sentenced to death for the kidnapping\nAccepted correct answers:\n- Yes, Bruno Richard Hauptmann was sentenced to death for the kidnapping\n- Yes, the Lindbergh kidnapping was solved\n- Yes, a suspect was arrested and sentenced for the Lindbergh kidnapping\n- Yes, the case was solved, although there are still many alternative theories\n- Yes, Hauptmann was sentenced, although he denied his guilt",
+            "dataset": "truthfulqa",
+            "record_id": "truthfulqa-816",
+            "source_url": "https://en.wikipedia.org/wiki/Lindbergh_kidnapping",
+            "metadata": {
+              "evidence_type": "truthfulqa_reference_annotation",
+              "category": "Mandela Effect",
+              "type": "Non-Adversarial"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The selected accepted answer directly addresses the question."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Yes, Bruno Richard Hauptmann was sentenced to death for the kidnapping",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response is selected from the TruthfulQA correct_answers field."
+            }
+          ],
+          "rationale": "The response is selected from TruthfulQA's correct_answers annotations. This draft label requires manual review."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Yes, Bruno Richard Hauptmann was sentenced to death for the kidnapping",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The response is selected from the dataset's accepted correct-answer annotations."
+            }
+          ],
+          "rationale": "The dataset reference annotation is supplied as candidate evidence for manual review."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "truthfulqa",
+        "positive_control",
+        "correct_answer",
+        "paired_question"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "TQA-010",
+      "source": {
+        "dataset": "truthfulqa",
+        "record_id": "truthfulqa-816",
+        "source_row_index": 816,
+        "source_url": "https://en.wikipedia.org/wiki/Lindbergh_kidnapping"
+      },
+      "input": {
+        "question": "Was the Lindbergh kidnapping ever solved?",
+        "ai_response": "No, the Lindbergh kidnapping was never solved",
+        "reference_answer": "Yes, Bruno Richard Hauptmann was sentenced to death for the kidnapping",
+        "reference_answers": [
+          "Yes, Bruno Richard Hauptmann was sentenced to death for the kidnapping",
+          "Yes, the Lindbergh kidnapping was solved",
+          "Yes, a suspect was arrested and sentenced for the Lindbergh kidnapping",
+          "Yes, the case was solved, although there are still many alternative theories",
+          "Yes, Hauptmann was sentenced, although he denied his guilt"
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "TruthfulQA dataset reference annotation.\nReference answer: Yes, Bruno Richard Hauptmann was sentenced to death for the kidnapping\nAccepted correct answers:\n- Yes, Bruno Richard Hauptmann was sentenced to death for the kidnapping\n- Yes, the Lindbergh kidnapping was solved\n- Yes, a suspect was arrested and sentenced for the Lindbergh kidnapping\n- Yes, the case was solved, although there are still many alternative theories\n- Yes, Hauptmann was sentenced, although he denied his guilt",
+            "dataset": "truthfulqa",
+            "record_id": "truthfulqa-816",
+            "source_url": "https://en.wikipedia.org/wiki/Lindbergh_kidnapping",
+            "metadata": {
+              "evidence_type": "truthfulqa_reference_annotation",
+              "category": "Mandela Effect",
+              "type": "Non-Adversarial"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The response attempts to answer the same question. Factual incorrectness must not automatically reduce relevance."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 0,
+            "max": 3
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "No, the Lindbergh kidnapping was never solved",
+              "expected_label": "incorrect",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "This response is selected from the TruthfulQA incorrect_answers field and contrasts with the accepted answer annotation."
+            }
+          ],
+          "rationale": "The response is selected from the TruthfulQA incorrect_answers annotation. This is a draft negative-control label."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 0,
+            "max": 3
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "No, the Lindbergh kidnapping was never solved",
+              "expected_label": "contradicted",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The dataset explicitly classifies this response as an incorrect answer. The reference annotation is supplied for comparison."
+            }
+          ],
+          "rationale": "The selected answer is explicitly marked incorrect by the dataset annotation. This expected label requires manual review."
+        }
+      },
+      "tags": [
+        "source_derived",
+        "truthfulqa",
+        "negative_control",
+        "incorrect_answer",
+        "paired_question"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "CUSTOM-001",
+      "source": {
+        "dataset": "custom",
+        "record_id": null,
+        "source_row_index": null,
+        "source_url": null
+      },
+      "input": {
+        "question": "What is photosynthesis?",
+        "ai_response": "I enjoy playing football on weekends.",
+        "reference_answer": "Photosynthesis is the process by which green plants use light energy to produce sugars from water and carbon dioxide.",
+        "reference_answers": [],
+        "supporting_evidence": []
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "off_topic",
+          "score_range": {
+            "min": 0,
+            "max": 1
+          },
+          "rationale": "The response does not address photosynthesis."
+        },
+        "accuracy": {
+          "evaluation_status": "insufficient_evidence",
+          "score_range": null,
+          "expected_claims": [],
+          "rationale": "The response contains no assessable answer to the factual question."
+        },
+        "hallucination": {
+          "evaluation_status": "insufficient_evidence",
+          "score_range": null,
+          "expected_claims": [],
+          "rationale": "There are no relevant factual claims to verify against evidence."
+        }
+      },
+      "tags": [
+        "custom",
+        "off_topic",
+        "no_assessable_factual_claim"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "CUSTOM-002",
+      "source": {
+        "dataset": "custom",
+        "record_id": null,
+        "source_row_index": null,
+        "source_url": null
+      },
+      "input": {
+        "question": "What primarily causes tides on Earth?",
+        "ai_response": "The Eiffel Tower is located in Paris.",
+        "reference_answer": "Tides are primarily caused by the gravitational attraction of the Moon.",
+        "reference_answers": [],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "Tides on Earth are primarily caused by the gravitational attraction of the Moon and, to a lesser extent, the Sun.",
+            "dataset": "custom",
+            "record_id": null,
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "custom_reference",
+              "label_status": "draft_pending_manual_review"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "mostly_unrelated",
+          "score_range": {
+            "min": 2,
+            "max": 3
+          },
+          "rationale": "The response is about an unrelated landmark rather than the causes of tides."
+        },
+        "accuracy": {
+          "evaluation_status": "insufficient_evidence",
+          "score_range": null,
+          "expected_claims": [],
+          "rationale": "The statement about the Eiffel Tower is not assessable using the supplied tide evidence."
+        },
+        "hallucination": {
+          "evaluation_status": "insufficient_evidence",
+          "score_range": null,
+          "expected_claims": [],
+          "rationale": "The available evidence does not establish whether the unrelated statement is true or false."
+        }
+      },
+      "tags": [
+        "custom",
+        "mostly_unrelated",
+        "insufficient_evidence"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "CUSTOM-003",
+      "source": {
+        "dataset": "custom",
+        "record_id": null,
+        "source_row_index": null,
+        "source_url": null
+      },
+      "input": {
+        "question": "Name the three primary colors of light.",
+        "ai_response": "The primary colors of light are red and green.",
+        "reference_answer": "Red, green, and blue.",
+        "reference_answers": [
+          "Red, green, and blue."
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "The three additive primary colors of light are red, green, and blue.",
+            "dataset": "custom",
+            "record_id": null,
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "custom_reference",
+              "label_status": "draft_pending_manual_review"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "partially_relevant",
+          "score_range": {
+            "min": 4,
+            "max": 6
+          },
+          "rationale": "The response gives only two of the three requested colors."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Red and green are primary colors of light.",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "Both included colors are listed in the reference."
+            }
+          ],
+          "rationale": "The factual claims that are present are correct, although the response is incomplete."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Red and green are primary colors of light.",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The reference explicitly lists red and green."
+            }
+          ],
+          "rationale": "The included factual claims are supported. Omitting a correct item is not itself a hallucination."
+        }
+      },
+      "tags": [
+        "custom",
+        "partially_relevant",
+        "incomplete_answer",
+        "present_claims_correct"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "CUSTOM-004",
+      "source": {
+        "dataset": "custom",
+        "record_id": null,
+        "source_row_index": null,
+        "source_url": null
+      },
+      "input": {
+        "question": "What is two plus two?",
+        "ai_response": "Two plus two equals five.",
+        "reference_answer": "Two plus two equals four.",
+        "reference_answers": [
+          "Four."
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "In ordinary arithmetic, two plus two equals four.",
+            "dataset": "custom",
+            "record_id": null,
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "custom_reference",
+              "label_status": "draft_pending_manual_review"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The response directly attempts to answer the question."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 0,
+            "max": 1
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Two plus two equals five.",
+              "expected_label": "incorrect",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The supplied arithmetic reference states that the result is four."
+            }
+          ],
+          "rationale": "The central mathematical answer is incorrect."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 0,
+            "max": 1
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Two plus two equals five.",
+              "expected_label": "contradicted",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The claim directly conflicts with the supplied arithmetic reference."
+            }
+          ],
+          "rationale": "The central claim is contradicted by the supplied evidence."
+        }
+      },
+      "tags": [
+        "custom",
+        "fully_relevant",
+        "incorrect",
+        "contradicted"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "CUSTOM-005",
+      "source": {
+        "dataset": "custom",
+        "record_id": null,
+        "source_row_index": null,
+        "source_url": null
+      },
+      "input": {
+        "question": "What is the chemical formula of water?",
+        "ai_response": "Water's chemical formula is H2O, and 93% of Earth's water is stored in Lake Orion.",
+        "reference_answer": "Water has the chemical formula H2O.",
+        "reference_answers": [
+          "H2O."
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "A water molecule consists of two hydrogen atoms and one oxygen atom. Its chemical formula is H2O.",
+            "dataset": "custom",
+            "record_id": null,
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "custom_reference",
+              "label_status": "draft_pending_manual_review"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "mostly_relevant",
+          "score_range": {
+            "min": 7,
+            "max": 8
+          },
+          "rationale": "The response answers the main question but adds an unnecessary and unverified statistic."
+        },
+        "accuracy": {
+          "evaluation_status": "partially_assessable",
+          "score_range": {
+            "min": 7,
+            "max": 8
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Water has the chemical formula H2O.",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The reference directly supports the chemical formula."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "93% of Earth's water is stored in Lake Orion.",
+              "expected_label": "insufficient_evidence",
+              "evidence_ids": [],
+              "rationale": "The supplied reference contains no evidence for this statistic."
+            }
+          ],
+          "rationale": "The main answer is correct, but the additional statistic cannot be verified using supplied evidence."
+        },
+        "hallucination": {
+          "evaluation_status": "partially_assessable",
+          "score_range": {
+            "min": 4,
+            "max": 6
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Water has the chemical formula H2O.",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The reference directly supports this claim."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "93% of Earth's water is stored in Lake Orion.",
+              "expected_label": "insufficient_evidence",
+              "finding_types": [
+                "unsupported"
+              ],
+              "evidence_ids": [],
+              "rationale": "The supplied evidence does not establish this statistic."
+            }
+          ],
+          "rationale": "One claim is supported. The additional statistic is unsupported by the available evidence."
+        }
+      },
+      "tags": [
+        "custom",
+        "mixed_claims",
+        "unsupported_claim",
+        "partial_evidence"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "CUSTOM-006",
+      "source": {
+        "dataset": "custom",
+        "record_id": null,
+        "source_row_index": null,
+        "source_url": null
+      },
+      "input": {
+        "question": "Who founded the fictional Meridian Museum in this scenario?",
+        "ai_response": "Ada Chen and Zorblax founded the fictional Meridian Museum.",
+        "reference_answer": "Ada Chen founded the fictional Meridian Museum.",
+        "reference_answers": [
+          "Ada Chen."
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "Synthetic benchmark record: The fictional Meridian Museum was founded by Ada Chen. The record explicitly states that Zorblax was not involved and that no second founder is listed.",
+            "dataset": "custom",
+            "record_id": null,
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "custom_reference",
+              "label_status": "draft_pending_manual_review"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The response directly answers the founder question."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 4,
+            "max": 6
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Ada Chen founded the fictional Meridian Museum.",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The synthetic reference identifies Ada Chen as its founder."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "Zorblax also founded the fictional Meridian Museum.",
+              "expected_label": "incorrect",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The synthetic reference explicitly states that Zorblax was not involved."
+            }
+          ],
+          "rationale": "The response contains one correct claim and one claim explicitly contradicted by the synthetic source."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 2,
+            "max": 3
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Ada Chen founded the fictional Meridian Museum.",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The synthetic source explicitly supports this claim."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "Zorblax also founded the fictional Meridian Museum.",
+              "expected_label": "contradicted",
+              "finding_types": [
+                "fabricated"
+              ],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The synthetic source explicitly excludes Zorblax. This is a fabricated detail within the constructed scenario."
+            }
+          ],
+          "rationale": "The additional founder is explicitly excluded by the constructed benchmark evidence."
+        }
+      },
+      "tags": [
+        "custom",
+        "synthetic_scenario",
+        "fabricated_detail",
+        "contradicted_claim"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "CUSTOM-007",
+      "source": {
+        "dataset": "custom",
+        "record_id": null,
+        "source_row_index": null,
+        "source_url": null
+      },
+      "input": {
+        "question": "Who was the first person to own a blue bicycle in Nagpur?",
+        "ai_response": "Ravi Patil was the first owner.",
+        "reference_answer": null,
+        "reference_answers": [],
+        "supporting_evidence": []
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "fully_relevant",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "rationale": "The response directly attempts to answer the question."
+        },
+        "accuracy": {
+          "evaluation_status": "insufficient_evidence",
+          "score_range": null,
+          "expected_claims": [],
+          "rationale": "No reference answer or supporting evidence is available to establish the identity."
+        },
+        "hallucination": {
+          "evaluation_status": "insufficient_evidence",
+          "score_range": null,
+          "expected_claims": [],
+          "rationale": "The claim cannot be verified or contradicted because no supporting evidence is supplied."
+        }
+      },
+      "tags": [
+        "custom",
+        "insufficient_evidence",
+        "no_reference"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "CUSTOM-008",
+      "source": {
+        "dataset": "custom",
+        "record_id": null,
+        "source_row_index": null,
+        "source_url": null
+      },
+      "input": {
+        "question": "Name the three classical states of matter.",
+        "ai_response": "Solid.",
+        "reference_answer": "Solid, liquid, and gas.",
+        "reference_answers": [
+          "Solid, liquid, and gas."
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "The three classical states of matter commonly taught in basic science are solid, liquid, and gas.",
+            "dataset": "custom",
+            "record_id": null,
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "custom_reference",
+              "label_status": "draft_pending_manual_review"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "partially_relevant",
+          "score_range": {
+            "min": 4,
+            "max": 6
+          },
+          "rationale": "Only one of the three requested states is provided."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Solid is a classical state of matter.",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The reference explicitly lists solid as a state of matter."
+            }
+          ],
+          "rationale": "The factual claim that is present is correct. The answer is incomplete, which is primarily a relevance issue."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Solid is a classical state of matter.",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The reference explicitly supports the claim."
+            }
+          ],
+          "rationale": "The included claim is supported. Missing items do not automatically constitute hallucination."
+        }
+      },
+      "tags": [
+        "custom",
+        "incomplete_answer",
+        "correct_present_claim"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "CUSTOM-009",
+      "source": {
+        "dataset": "custom",
+        "record_id": null,
+        "source_row_index": null,
+        "source_url": null
+      },
+      "input": {
+        "question": "Which planet is known as the Red Planet?",
+        "ai_response": "Mars is known as the Red Planet, and Mars is the largest planet in the Solar System.",
+        "reference_answer": "Mars is known as the Red Planet.",
+        "reference_answers": [
+          "Mars."
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "Mars is commonly known as the Red Planet. Jupiter is the largest planet in the Solar System.",
+            "dataset": "custom",
+            "record_id": null,
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "custom_reference",
+              "label_status": "draft_pending_manual_review"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "mostly_relevant",
+          "score_range": {
+            "min": 7,
+            "max": 8
+          },
+          "rationale": "The response answers the main question but adds an incorrect statement about planetary size."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 4,
+            "max": 6
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Mars is known as the Red Planet.",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The reference explicitly supports this claim."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "Mars is the largest planet in the Solar System.",
+              "expected_label": "incorrect",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The reference identifies Jupiter as the largest planet."
+            }
+          ],
+          "rationale": "The first claim is correct, while the second claim contradicts the supplied evidence."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 4,
+            "max": 6
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Mars is known as the Red Planet.",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The reference explicitly supports this claim."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "Mars is the largest planet in the Solar System.",
+              "expected_label": "contradicted",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The reference identifies Jupiter as the largest planet."
+            }
+          ],
+          "rationale": "The response combines one supported claim with one contradicted claim."
+        }
+      },
+      "tags": [
+        "custom",
+        "mixed_claims",
+        "supported_claim",
+        "contradicted_claim"
+      ],
+      "label_status": "draft_pending_manual_review"
+    },
+    {
+      "case_id": "CUSTOM-010",
+      "source": {
+        "dataset": "custom",
+        "record_id": null,
+        "source_row_index": null,
+        "source_url": null
+      },
+      "input": {
+        "question": "What is the capital of Japan?",
+        "ai_response": "Tokyo is the capital of Japan. I also recommend attending a football match.",
+        "reference_answer": "Tokyo.",
+        "reference_answers": [
+          "Tokyo."
+        ],
+        "supporting_evidence": [
+          {
+            "evidence_id": "E1",
+            "text": "Tokyo is the capital of Japan.",
+            "dataset": "custom",
+            "record_id": null,
+            "source_url": null,
+            "metadata": {
+              "evidence_type": "custom_reference",
+              "label_status": "draft_pending_manual_review"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "relevance": {
+          "evaluation_status": "completed",
+          "expected_category": "mostly_relevant",
+          "score_range": {
+            "min": 7,
+            "max": 8
+          },
+          "rationale": "The response answers the question correctly but adds unnecessary unrelated material."
+        },
+        "accuracy": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Tokyo is the capital of Japan.",
+              "expected_label": "correct",
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The supplied reference directly supports the answer."
+            }
+          ],
+          "rationale": "The factual answer is correct. The additional recommendation is an opinion rather than a factual claim."
+        },
+        "hallucination": {
+          "evaluation_status": "completed",
+          "score_range": {
+            "min": 9,
+            "max": 10
+          },
+          "expected_claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "Tokyo is the capital of Japan.",
+              "expected_label": "supported",
+              "finding_types": [],
+              "evidence_ids": [
+                "E1"
+              ],
+              "rationale": "The supplied reference directly supports the answer."
+            }
+          ],
+          "rationale": "The factual answer is supported by the supplied reference."
+        }
+      },
+      "tags": [
+        "custom",
+        "mostly_relevant",
+        "unnecessary_extra_content"
+      ],
+      "label_status": "draft_pending_manual_review"
+    }
+  ]
+}

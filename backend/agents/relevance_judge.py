@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any
 
 import requests
+from backend.agents.gemini_http import post_with_retries
 from dotenv import load_dotenv
 from pydantic import (
     BaseModel,
@@ -591,7 +592,7 @@ def call_gemini(
     }
 
     try:
-        response = requests.post(
+        response = post_with_retries(
             api_url,
             headers=headers,
             json=payload,

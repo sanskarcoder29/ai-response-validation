@@ -41,3 +41,73 @@ def save_submission(payload: dict[str, Any]) -> dict[str, str]:
             (submission_id, created_at, json.dumps(payload, ensure_ascii=False)),
         )
     return {"submission_id": submission_id, "created_at": created_at}
+
+
+def save_evaluation(
+    submission_id: str,
+    result: dict[str, Any],
+) -> dict[str, str]:
+    evaluation_id = str(uuid.uuid4())
+    created_at = datetime.now(timezone.utc).isoformat()
+
+    with _connect() as connection:
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS evaluations (
+                id TEXT PRIMARY KEY,
+                submission_id TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                status TEXT NOT NULL,
+                result_json TEXT NOT NULL
+            )
+            """
+        )
+        connection.execute(
+            """
+            INSERT INTO evaluations
+            (id, submission_id, created_at, status, result_json)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (
+                evaluation_id,
+                submission_id,
+                created_at,
+                result.get("evaluation_status", "unknown"),
+                json.dumps(result, ensure_ascii=False),
+            ),
+        )
+
+    return {
+        "evaluation_id": evaluation_id,
+        "created_at": created_at,
+    }
+
+
+def get_evaluation(evaluation_id: str) -> dict[str, Any] | None:
+    with _connect() as connection:
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS evaluations (
+                id TEXT PRIMARY KEY,
+                submission_id TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                status TEXT NOT NULL,
+                result_json TEXT NOT NULL
+            )
+            """
+        )
+        row = connection.execute(
+            "SELECT * FROM evaluations WHERE id = ?",
+            (evaluation_id,),
+        ).fetchone()
+
+    if row is None:
+        return None
+
+    return {
+        "evaluation_id": row["id"],
+        "submission_id": row["submission_id"],
+        "created_at": row["created_at"],
+        "evaluation_status": row["status"],
+        "evaluation": json.loads(row["result_json"]),
+    }

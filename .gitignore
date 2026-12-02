@@ -26,3 +26,27 @@ chroma_db/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local backup files
+*.bak
+*.m2_backup
+*.pre_*_backup*
+
+# Generated benchmark runs and temporary subsets
+benchmarks/runs/
+benchmarks/m2_remaining_27_benchmark.json
+benchmarks/m2_remaining_27_ledger.json
+
+# One-time local patch scripts
+/apply_*.py
+
+# Temporary backup files
+*.bak
+*.m2*_backup
+benchmarks/*.backup_*.json
+benchmarks/*.pre_*.json
+
+# Generated benchmark runs
+benchmarks/runs/
+benchmarks/m2_remaining_27_benchmark.json
+benchmarks/m2_remaining_27_ledger.json
