@@ -273,91 +273,237 @@ def run_benchmark_cases(
     limit: int = 1,
     evaluators: dict[str, Callable[[dict[str, Any]], Any]] | None = None,
     comparison_eligible_case_ids: set[str] | None = None,
+    checkpoint_path: Path | None = None,
+    resume_data: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Run all three judges over up to `limit` cases and return a traceable run object.
+    """Run judges with atomic per-judge checkpoints and safe resume support.
 
-    This function performs live API calls when passed the real judge functions.
-    Tests inject fake evaluators, so test runs do not use network access.
+    HTTP 429/quota errors stop the run immediately. Existing successful judge
+    outputs are reused when resume_data is supplied; only missing/failed judges
+    are invoked again. Checkpoint writes are local filesystem operations only.
     """
     validate_benchmark(benchmark)
     if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
         raise ValueError("limit must be a positive integer.")
+
     eligible_case_ids = (
         set(comparison_eligible_case_ids)
         if comparison_eligible_case_ids is not None
         else None
     )
-
     if eligible_case_ids is None:
         selected = benchmark["cases"][:limit]
     else:
         known_ids = {case["case_id"] for case in benchmark["cases"]}
         unknown_ids = eligible_case_ids - known_ids
         if unknown_ids:
-            raise ValueError(
-                f"Unknown approved case IDs: {sorted(unknown_ids)}"
-            )
+            raise ValueError(f"Unknown approved case IDs: {sorted(unknown_ids)}")
         selected = [
             case for case in benchmark["cases"]
             if case["case_id"] in eligible_case_ids
         ][:limit]
+
     active_evaluators = evaluators or _default_evaluators()
     for dimension in DIMENSIONS:
         if dimension not in active_evaluators:
             raise ValueError(f"Missing evaluator for dimension: {dimension}")
 
-    records: list[dict[str, Any]] = []
+    serialized_source = json.dumps(benchmark, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    benchmark_sha256 = hashlib.sha256(serialized_source).hexdigest()
+
+    if resume_data is not None:
+        if not isinstance(resume_data, dict):
+            raise ValueError("Resume data must be a JSON object.")
+        if resume_data.get("benchmark_id") != benchmark.get("benchmark_id"):
+            raise ValueError("Resume file belongs to a different benchmark ID.")
+        if resume_data.get("benchmark_sha256") != benchmark_sha256:
+            raise ValueError("Resume file benchmark hash does not match the selected benchmark.")
+        if resume_data.get("rubric_version") != benchmark.get("rubric_version"):
+            raise ValueError("Resume file rubric version does not match the selected benchmark.")
+
+    selected_ids = {case["case_id"] for case in selected}
+    records_by_id: dict[str, dict[str, Any]] = {}
+    if resume_data is not None:
+        for saved_record in resume_data.get("records", []):
+            if not isinstance(saved_record, dict):
+                continue
+            case_id = saved_record.get("case_id")
+            if case_id in selected_ids:
+                if case_id in records_by_id:
+                    raise ValueError(f"Duplicate case ID in resume records: {case_id}")
+                records_by_id[case_id] = dict(saved_record)
+
+    run_id = datetime.now(timezone.utc).strftime("m2-%Y%m%dT%H%M%SZ")
+    created_at_utc = datetime.now(timezone.utc).isoformat()
+    quota_stopped = False
+    interrupted_reason: str | None = None
+
+    def is_quota_error(exc: Exception) -> bool:
+        message = f"{type(exc).__name__}: {exc}".lower()
+        markers = (
+            "429", "quota", "rate limit", "rate_limit",
+            "resource exhausted", "resource_exhausted", "too many requests",
+        )
+        return any(marker in message for marker in markers)
+
+    def ordered_records() -> list[dict[str, Any]]:
+        return [records_by_id[case["case_id"]] for case in selected if case["case_id"] in records_by_id]
+
+    def make_run_payload(status: str) -> dict[str, Any]:
+        current_records = ordered_records()
+        fully_successful = sum(
+            not (record.get("agent_errors") or {})
+            and set((record.get("agent_outputs") or {}).keys()) == set(DIMENSIONS)
+            for record in current_records
+        )
+        return {
+            "run_id": run_id,
+            "created_at_utc": created_at_utc,
+            "benchmark_id": benchmark["benchmark_id"],
+            "benchmark_sha256": benchmark_sha256,
+            "rubric_version": benchmark["rubric_version"],
+            "mode": (
+                "approved_live_or_injected_evaluator_run"
+                if eligible_case_ids is not None
+                else "exploratory_live_or_injected_evaluator_run"
+            ),
+            "total_cases_requested": len(selected),
+            "successful_case_count": fully_successful,
+            "records": current_records,
+            "run_status": status,
+            "interrupted_reason": interrupted_reason,
+            "checkpoint_path": str(checkpoint_path) if checkpoint_path is not None else None,
+            "notice": (
+                "Only manually approved ledger cases were selected. "
+                "A record is comparison-eligible only when all three judges succeed."
+                if eligible_case_ids is not None
+                else "Draft benchmark labels are not ground truth. This run is exploratory until the corresponding "
+                "review-ledger cases are manually approved. No overall system score is calculated."
+            ),
+        }
+
+    def save_checkpoint(status: str) -> None:
+        if checkpoint_path is None:
+            return
+        checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary_path = checkpoint_path.with_name(checkpoint_path.name + ".tmp")
+        temporary_path.write_text(
+            json.dumps(make_run_payload(status), ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        temporary_path.replace(checkpoint_path)
+
     for case in selected:
-        agent_inputs = make_agent_inputs(case)
-        outputs: dict[str, Any] = {}
-        errors: dict[str, str] = {}
+        case_id = case["case_id"]
+        previous = records_by_id.get(case_id, {})
+        outputs = dict(previous.get("agent_outputs") or {})
+        errors = dict(previous.get("agent_errors") or {})
+
+        # A successful output is authoritative for resume purposes; do not call it again.
         for dimension in DIMENSIONS:
+            if dimension in outputs:
+                errors.pop(dimension, None)
+
+        if set(outputs.keys()) == set(DIMENSIONS) and not errors:
+            record = dict(previous)
+            record.update({
+                "case_id": case_id,
+                "source_dataset": case["source"].get("dataset"),
+                "label_status": (
+                    "approved" if eligible_case_ids is not None and case_id in eligible_case_ids
+                    else case.get("label_status", "unspecified")
+                ),
+                "comparison_eligible": bool(eligible_case_ids is not None and case_id in eligible_case_ids),
+                "agent_outputs": outputs,
+                "agent_errors": errors,
+            })
+            records_by_id[case_id] = record
+            continue
+
+        agent_inputs = make_agent_inputs(case)
+        for index, dimension in enumerate(DIMENSIONS):
+            if dimension in outputs:
+                continue
+            if quota_stopped:
+                errors.setdefault(dimension, "Not run: stopped after Gemini quota/rate-limit error.")
+                continue
             try:
                 outputs[dimension] = _model_dump(active_evaluators[dimension](agent_inputs[dimension]))
-            except Exception as exc:  # Keep other agent results if one judge fails.
+                errors.pop(dimension, None)
+            except Exception as exc:  # Preserve independent judge outcomes.
                 errors[dimension] = f"{type(exc).__name__}: {exc}"
-        records.append({
-            "case_id": case["case_id"],
-            "source_dataset": case["source"].get("dataset"),
-            "label_status": (
-                "approved"
-                if eligible_case_ids is not None
-                and case["case_id"] in eligible_case_ids
-                else case.get("label_status", "unspecified")
-            ),
-            "comparison_eligible": bool(
-                eligible_case_ids is not None
-                and case["case_id"] in eligible_case_ids
-                and not errors
-                and set(outputs) == set(DIMENSIONS)
-            ),
-            "agent_outputs": outputs,
-            "agent_errors": errors,
-        })
+                if is_quota_error(exc):
+                    quota_stopped = True
+                    interrupted_reason = f"Quota/rate-limit error from {dimension}: {errors[dimension]}"
 
-    serialized_source = json.dumps(benchmark, sort_keys=True, ensure_ascii=False).encode("utf-8")
-    return {
-        "run_id": datetime.now(timezone.utc).strftime("m2-%Y%m%dT%H%M%SZ"),
-        "created_at_utc": datetime.now(timezone.utc).isoformat(),
-        "benchmark_id": benchmark["benchmark_id"],
-        "benchmark_sha256": hashlib.sha256(serialized_source).hexdigest(),
-        "rubric_version": benchmark["rubric_version"],
-        "mode": (
-            "approved_live_or_injected_evaluator_run"
-            if eligible_case_ids is not None
-            else "exploratory_live_or_injected_evaluator_run"
-        ),
-        "total_cases_requested": len(selected),
-        "successful_case_count": sum(not rec["agent_errors"] for rec in records),
-        "records": records,
-        "notice": (
-            "Only manually approved ledger cases were selected. "
-            "A record is comparison-eligible only when all three judges succeed."
-            if eligible_case_ids is not None
-            else "Draft benchmark labels are not ground truth. This run is exploratory until the corresponding "
-            "review-ledger cases are manually approved. No overall system score is calculated."
-        ),
-    }
+            # Record the partial case immediately after every judge attempt.
+            if quota_stopped:
+                for remaining_dimension in DIMENSIONS[index + 1:]:
+                    if remaining_dimension not in outputs:
+                        errors.setdefault(
+                            remaining_dimension,
+                            "Not run: stopped after Gemini quota/rate-limit error.",
+                        )
+
+            record = dict(previous)
+            record.update({
+                "case_id": case_id,
+                "source_dataset": case["source"].get("dataset"),
+                "label_status": (
+                    "approved" if eligible_case_ids is not None and case_id in eligible_case_ids
+                    else case.get("label_status", "unspecified")
+                ),
+                "comparison_eligible": bool(
+                    eligible_case_ids is not None
+                    and case_id in eligible_case_ids
+                    and not errors
+                    and set(outputs.keys()) == set(DIMENSIONS)
+                ),
+                "agent_outputs": outputs,
+                "agent_errors": errors,
+            })
+            records_by_id[case_id] = record
+            save_checkpoint("quota_interrupted" if quota_stopped else "in_progress")
+            if quota_stopped:
+                break
+
+        if quota_stopped:
+            break
+
+        # Also checkpoint reused/fully populated records when no new call was needed.
+        if case_id not in records_by_id or records_by_id[case_id].get("agent_outputs") != outputs:
+            record = dict(previous)
+            record.update({
+                "case_id": case_id,
+                "source_dataset": case["source"].get("dataset"),
+                "label_status": (
+                    "approved" if eligible_case_ids is not None and case_id in eligible_case_ids
+                    else case.get("label_status", "unspecified")
+                ),
+                "comparison_eligible": bool(
+                    eligible_case_ids is not None
+                    and case_id in eligible_case_ids
+                    and not errors
+                    and set(outputs.keys()) == set(DIMENSIONS)
+                ),
+                "agent_outputs": outputs,
+                "agent_errors": errors,
+            })
+            records_by_id[case_id] = record
+            save_checkpoint("in_progress")
+
+    records = ordered_records()
+    all_cases_present = len(records) == len(selected)
+    all_cases_successful = all_cases_present and all(
+        not (record.get("agent_errors") or {})
+        and set((record.get("agent_outputs") or {}).keys()) == set(DIMENSIONS)
+        for record in records
+    )
+    run_status = "quota_interrupted" if quota_stopped else ("completed" if all_cases_successful else "incomplete")
+    result = make_run_payload(run_status)
+    save_checkpoint(run_status)
+    return result
+
 
 
 def _score_in_range(score: Any, score_range: Any) -> bool | None:
@@ -547,6 +693,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=1, help="Maximum number of cases to run (default: 1)")
     parser.add_argument("--output", default="", help="Optional explicit output JSON path for live run")
     parser.add_argument("--compare", default="", help="Compare a saved run JSON against approved labels in the review ledger")
+    parser.add_argument("--checkpoint", default="", help="Atomically save progress after each judge attempt")
+    parser.add_argument("--resume-from", default="", help="Resume successful judge outputs from a prior run JSON")
     args = parser.parse_args(argv)
 
     try:
@@ -602,10 +750,22 @@ def main(argv: list[str] | None = None) -> int:
                 f"Running up to {args.limit} approved cases."
             )
 
+            if args.resume_from and not args.run_live:
+                raise BenchmarkValidationError('--resume-from requires --run-live.')
+            if args.run_live and not args.checkpoint:
+                raise BenchmarkValidationError('--run-live requires --checkpoint for safe progress saving.')
+            if args.resume_from and not args.checkpoint:
+                raise BenchmarkValidationError('--resume-from requires --checkpoint.')
+            checkpoint_path = Path(args.checkpoint) if args.checkpoint else None
+            if checkpoint_path is not None and checkpoint_path.exists() and not args.resume_from:
+                raise BenchmarkValidationError(f'Checkpoint already exists: {checkpoint_path}. Use --resume-from to continue it or choose a new path.')
+            resume_data = json.loads(Path(args.resume_from).read_text(encoding='utf-8')) if args.resume_from else None
             result = run_benchmark_cases(
                 benchmark,
                 limit=args.limit,
                 comparison_eligible_case_ids=approved_case_ids,
+                checkpoint_path=checkpoint_path,
+                resume_data=resume_data,
             )
             output_path = Path(args.output) if args.output else DEFAULT_RUNS_DIR / f"{result['run_id']}.json"
             _write_json_exclusive(output_path, result)

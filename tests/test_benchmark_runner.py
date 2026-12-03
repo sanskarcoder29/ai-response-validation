@@ -289,3 +289,103 @@ def test_comparison_reports_classification_finding_and_claim_text_mismatches():
     assert len(diagnostics["claim_text_mismatches"]) == 1
     assert diagnostics["claim_text_mismatches"][0]["review_required"] is True
     assert metrics["hallucination_claim_confusion_matrix"]["false_positive"] == 1
+
+
+def test_quota_error_stops_run_and_writes_checkpoint(tmp_path):
+    import json
+    from backend.benchmarking.benchmark_runner import run_benchmark_cases
+
+    benchmark = sample_benchmark()
+    calls = []
+
+    def quota(_payload):
+        calls.append("relevance")
+        raise RuntimeError("Gemini API quota or rate limit reached (HTTP 429)")
+
+    def should_not_run(name):
+        def evaluator(_payload):
+            calls.append(name)
+            return {"score": 9, "evaluation_status": "completed"}
+        return evaluator
+
+    checkpoint = tmp_path / "checkpoint.json"
+    result = run_benchmark_cases(
+        benchmark,
+        limit=1,
+        evaluators={
+            "relevance": quota,
+            "accuracy": should_not_run("accuracy"),
+            "hallucination": should_not_run("hallucination"),
+        },
+        checkpoint_path=checkpoint,
+    )
+
+    assert calls == ["relevance"]
+    assert result["run_status"] == "quota_interrupted"
+    assert checkpoint.is_file()
+    saved = json.loads(checkpoint.read_text(encoding="utf-8"))
+    assert saved["run_status"] == "quota_interrupted"
+    record = saved["records"][0]
+    assert "429" in record["agent_errors"]["relevance"]
+    assert "Not run" in record["agent_errors"]["accuracy"]
+    assert "Not run" in record["agent_errors"]["hallucination"]
+
+
+def test_resume_skips_successful_judges_and_retries_only_missing_judges(tmp_path):
+    import json
+    from backend.benchmarking.benchmark_runner import run_benchmark_cases
+
+    benchmark = sample_benchmark()
+    checkpoint = tmp_path / "checkpoint.json"
+    first_calls = []
+
+    def success(name):
+        def evaluator(_payload):
+            first_calls.append(name)
+            return {"score": 9, "evaluation_status": "completed", "claim_assessments": []}
+        return evaluator
+
+    def quota(_payload):
+        first_calls.append("accuracy")
+        raise RuntimeError("429 quota exceeded")
+
+    first = run_benchmark_cases(
+        benchmark,
+        limit=1,
+        evaluators={
+            "relevance": success("relevance"),
+            "accuracy": quota,
+            "hallucination": success("hallucination_should_not_run"),
+        },
+        checkpoint_path=checkpoint,
+    )
+    assert first["run_status"] == "quota_interrupted"
+    assert first_calls == ["relevance", "accuracy"]
+
+    resume_data = json.loads(checkpoint.read_text(encoding="utf-8"))
+    resumed_calls = []
+
+    def resumed_success(name):
+        def evaluator(_payload):
+            resumed_calls.append(name)
+            return {"score": 9, "evaluation_status": "completed", "claim_assessments": []}
+        return evaluator
+
+    resumed = run_benchmark_cases(
+        benchmark,
+        limit=1,
+        evaluators={
+            "relevance": resumed_success("relevance"),
+            "accuracy": resumed_success("accuracy"),
+            "hallucination": resumed_success("hallucination"),
+        },
+        checkpoint_path=checkpoint,
+        resume_data=resume_data,
+    )
+
+    assert resumed_calls == ["accuracy", "hallucination"]
+    assert resumed["run_status"] == "completed"
+    assert resumed["successful_case_count"] == 1
+    final_record = resumed["records"][0]
+    assert set(final_record["agent_outputs"]) == {"relevance", "accuracy", "hallucination"}
+    assert final_record["agent_errors"] == {}
