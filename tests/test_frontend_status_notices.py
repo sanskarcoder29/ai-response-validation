@@ -12,10 +12,11 @@ def scored_results():
         "relevance": {"score": 10},
         "accuracy": {"score": 9},
         "hallucination": {"score": 10},
+        "completeness": {"score": 10},
     }
 
 
-def test_all_three_numeric_scores_show_success():
+def test_all_four_numeric_scores_show_success():
     result = {
         "evaluation_status": "completed",
         "results": scored_results(),
@@ -25,7 +26,7 @@ def test_all_three_numeric_scores_show_success():
     level, message = evaluation_notice(result)
 
     assert level == "success"
-    assert "All three judges" in message
+    assert "All 4 judges" in message
 
 
 def test_insufficient_evidence_shows_warning_not_success():

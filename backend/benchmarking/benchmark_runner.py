@@ -243,8 +243,9 @@ def make_agent_inputs(case: dict[str, Any]) -> dict[str, dict[str, Any]]:
     """Map one shared case to each judge's input contract.
 
     Hallucination evaluation receives source passages only. The benchmark's
-    reference_answer is reserved for accuracy comparison here; this avoids
-    silently treating a short answer string as independent source evidence
+    reference_answer is supplied to accuracy and completeness as an expected-coverage guide;
+    hallucination evaluation still receives source passages only. This avoids
+    treating a short answer string as independent source evidence
     when a custom case intentionally has no supporting passage.
     """
     item = case["input"]
@@ -262,6 +263,11 @@ def make_agent_inputs(case: dict[str, Any]) -> dict[str, dict[str, Any]]:
         },
         "hallucination": {
             **shared,
+            "supporting_evidence": evidence,
+        },
+        "completeness": {
+            **shared,
+            "reference_answer": item.get("reference_answer"),
             "supporting_evidence": evidence,
         },
     }
