@@ -1,4 +1,3 @@
-
 """FastAPI entry point for the Milestone 1 input and retrieval modules."""
 
 from fastapi import FastAPI
@@ -55,3 +54,6 @@ def search_knowledge_base(request: KnowledgeSearchRequest) -> dict:
         "matches": matches,
         "notice": "Retrieved passages are candidate evidence and require evaluation.",
     }
+
+from backend.app.evaluation_api import router as evaluation_router
+app.include_router(evaluation_router)

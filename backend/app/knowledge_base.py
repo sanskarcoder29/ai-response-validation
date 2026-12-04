@@ -1,8 +1,35 @@
 
+import math
+import os
+from pathlib import Path
 from typing import Any
+
+from dotenv import load_dotenv
 
 from backend.retrieval.retriever import retrieve_for_question
 
+load_dotenv(Path(__file__).resolve().parents[2] / '.env')
+
+
+
+
+def _minimum_similarity_score() -> float:
+    """Read and validate the configurable evidence similarity threshold."""
+    raw_value = os.getenv("KB_MIN_SIMILARITY_SCORE", "0.80").strip()
+
+    try:
+        threshold = float(raw_value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            "KB_MIN_SIMILARITY_SCORE must be a number between -1 and 1."
+        ) from exc
+
+    if not math.isfinite(threshold) or not -1.0 <= threshold <= 1.0:
+        raise ValueError(
+            "KB_MIN_SIMILARITY_SCORE must be between -1 and 1."
+        )
+
+    return threshold
 
 def search_reference(
     query: str,
@@ -28,6 +55,7 @@ def search_reference(
     ):
         raise ValueError("top_k must be a positive integer.")
 
+    minimum_score = _minimum_similarity_score()
     retrieved_results = retrieve_for_question(
         question=query,
         top_k=top_k,
@@ -36,7 +64,17 @@ def search_reference(
     matches: list[dict[str, Any]] = []
 
     for result in retrieved_results:
-        similarity_score = float(result["similarity_score"])
+        try:
+            similarity_score = float(result.get("similarity_score"))
+        except (TypeError, ValueError):
+            continue
+
+        if (
+            not math.isfinite(similarity_score)
+            or not -1.0 <= similarity_score <= 1.0
+            or similarity_score < minimum_score
+        ):
+            continue
 
         original_metadata = result.get("metadata") or {}
 
