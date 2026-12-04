@@ -16,7 +16,8 @@ def test_503_retries_once_then_succeeds(monkeypatch):
         return responses.pop(0)
 
     monkeypatch.setattr(gemini_http.requests, "post", fake_post)
-    monkeypatch.setattr(gemini_http.time, "sleep", sleeps.append)
+    monkeypatch.setattr(gemini_http, "_sleep", sleeps.append)
+    monkeypatch.setattr(gemini_http, "_pace_request", lambda: None)
     monkeypatch.setattr(gemini_http.random, "uniform", lambda a, b: 0)
 
     result = gemini_http.post_with_retries(
@@ -62,7 +63,8 @@ def test_timeout_retries_once(monkeypatch):
         return FakeResponse(200)
 
     monkeypatch.setattr(gemini_http.requests, "post", fake_post)
-    monkeypatch.setattr(gemini_http.time, "sleep", sleeps.append)
+    monkeypatch.setattr(gemini_http, "_sleep", sleeps.append)
+    monkeypatch.setattr(gemini_http, "_pace_request", lambda: None)
     monkeypatch.setattr(gemini_http.random, "uniform", lambda a, b: 0)
 
     result = gemini_http.post_with_retries(
@@ -86,7 +88,8 @@ def test_503_returns_final_response_after_retry(monkeypatch):
         return FakeResponse(503)
 
     monkeypatch.setattr(gemini_http.requests, "post", fake_post)
-    monkeypatch.setattr(gemini_http.time, "sleep", sleeps.append)
+    monkeypatch.setattr(gemini_http, "_sleep", sleeps.append)
+    monkeypatch.setattr(gemini_http, "_pace_request", lambda: None)
     monkeypatch.setattr(gemini_http.random, "uniform", lambda a, b: 0)
 
     result = gemini_http.post_with_retries(
