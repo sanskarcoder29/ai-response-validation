@@ -1,0 +1,309 @@
+from __future__ import annotations
+
+import csv
+import io
+import math
+from typing import Any
+
+REQUIRED_COLUMNS = ("question", "ai_response")
+FIELD_LIMITS = {
+    "question": 5000,
+    "ai_response": 20000,
+    "reference_answer": 10000,
+    "source_document": 50000,
+}
+MAX_BATCH_ROWS = 100
+MAX_CSV_BYTES = 5 * 1024 * 1024
+FLAGGED_CLASSIFICATIONS = {"contradicted", "fabricated", "unsupported"}
+
+
+def parse_batch_csv(content: bytes | str) -> dict[str, Any]:
+    # CSV headers are case-insensitive; unknown extra columns are ignored.
+    if isinstance(content, bytes):
+        if len(content) > MAX_CSV_BYTES:
+            return {"error": "CSV file exceeds the 5 MB upload limit.", "rows": []}
+        try:
+            text = content.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            return {
+                "error": "CSV must use UTF-8 encoding. Re-save it as CSV UTF-8.",
+                "rows": [],
+            }
+    elif isinstance(content, str):
+        text = content.lstrip("\ufeff")
+        if len(text.encode("utf-8")) > MAX_CSV_BYTES:
+            return {"error": "CSV file exceeds the 5 MB upload limit.", "rows": []}
+    else:
+        return {"error": "CSV content must be bytes or text.", "rows": []}
+
+    if not text.strip():
+        return {"error": "The uploaded CSV file is empty.", "rows": []}
+
+    try:
+        reader = csv.DictReader(io.StringIO(text, newline=""))
+        headers = reader.fieldnames
+        if not headers:
+            return {"error": "The CSV file has no header row.", "rows": []}
+
+        normalized = [
+            item.strip().lower() if isinstance(item, str) else ""
+            for item in headers
+        ]
+        if any(not item for item in normalized):
+            return {"error": "The CSV contains an empty column name.", "rows": []}
+        if len(set(normalized)) != len(normalized):
+            return {"error": "The CSV contains duplicate column names.", "rows": []}
+
+        missing = [name for name in REQUIRED_COLUMNS if name not in normalized]
+        if missing:
+            return {
+                "error": "Missing required CSV column(s): " + ", ".join(missing),
+                "rows": [],
+            }
+
+        rows: list[dict[str, Any]] = []
+        for row_number, raw in enumerate(reader, start=2):
+            if raw is None:
+                continue
+            if all(value is None or not str(value).strip() for value in raw.values()):
+                continue
+
+            error = (
+                "This row contains more values than the header defines."
+                if raw.get(None)
+                else None
+            )
+            values: dict[str, str] = {}
+            for original, normalized_name in zip(headers, normalized):
+                value = raw.get(original)
+                values[normalized_name] = value.strip() if isinstance(value, str) else ""
+
+            payload = {
+                "question": values.get("question", ""),
+                "ai_response": values.get("ai_response", ""),
+                "reference_answer": values.get("reference_answer") or None,
+                "source_document": values.get("source_document") or None,
+            }
+
+            if error is None:
+                for name in REQUIRED_COLUMNS:
+                    if not payload[name]:
+                        error = f"Required field '{name}' is blank."
+                        break
+                if error is None and len(payload["question"]) < 3:
+                    error = "Field 'question' must contain at least 3 characters."
+                if error is None:
+                    for name, maximum in FIELD_LIMITS.items():
+                        value = payload.get(name)
+                        if value is not None and len(value) > maximum:
+                            error = f"Field '{name}' exceeds the {maximum}-character limit."
+                            break
+
+            rows.append({
+                "row_number": row_number,
+                "payload": payload,
+                "error": error,
+                "status": "invalid" if error else "pending",
+            })
+            if len(rows) > MAX_BATCH_ROWS:
+                return {
+                    "error": (
+                        f"The CSV contains more than {MAX_BATCH_ROWS} non-empty data rows. "
+                        f"Split it into files of {MAX_BATCH_ROWS} rows or fewer."
+                    ),
+                    "rows": [],
+                }
+    except csv.Error as exc:
+        return {"error": f"Could not parse CSV: {exc}", "rows": []}
+
+    if not rows:
+        return {"error": "The CSV contains no non-empty data rows.", "rows": []}
+
+    return {
+        "error": None,
+        "rows": rows,
+        "total_rows": len(rows),
+        "valid_rows": sum(row["error"] is None for row in rows),
+        "invalid_rows": sum(row["error"] is not None for row in rows),
+    }
+
+
+def _is_number(value: Any) -> bool:
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(float(value))
+    )
+
+
+def _claim_counts(value: Any) -> tuple[int, int]:
+    total = 0
+    flagged = 0
+
+    def visit(item: Any) -> None:
+        nonlocal total, flagged
+        if isinstance(item, dict):
+            classification = str(item.get("classification", "")).strip().lower()
+            finding_type = str(item.get("finding_type", "")).strip().lower()
+            if classification or finding_type:
+                total += 1
+                if (
+                    classification in FLAGGED_CLASSIFICATIONS
+                    or finding_type in FLAGGED_CLASSIFICATIONS
+                ):
+                    flagged += 1
+            for child in item.values():
+                visit(child)
+        elif isinstance(item, list):
+            for child in item:
+                visit(child)
+
+    visit(value)
+    return total, flagged
+
+
+def aggregate_batch_results(records: list[dict[str, Any]]) -> dict[str, Any]:
+    score_values: dict[str, list[float]] = {
+        "relevance": [],
+        "accuracy": [],
+        "hallucination": [],
+        "completeness": [],
+        "overall_score": [],
+    }
+    verdict_counts: dict[str, int] = {}
+    completed = partial = failed = invalid = 0
+    claim_total = flagged_total = 0
+
+    for record in records:
+        if record.get("status") == "invalid":
+            invalid += 1
+            continue
+
+        evaluation = record.get("evaluation")
+        if not isinstance(evaluation, dict):
+            failed += 1
+            continue
+
+        status = str(evaluation.get("evaluation_status", "failed")).lower()
+        if status == "completed":
+            completed += 1
+        elif status == "partial":
+            partial += 1
+        else:
+            failed += 1
+
+        verdict = evaluation.get("final_verdict")
+        if verdict is not None:
+            label = str(verdict)
+            verdict_counts[label] = verdict_counts.get(label, 0) + 1
+
+        if _is_number(evaluation.get("overall_score")):
+            score_values["overall_score"].append(float(evaluation["overall_score"]))
+
+        results = evaluation.get("results")
+        if isinstance(results, dict):
+            for dimension in ("relevance", "accuracy", "hallucination", "completeness"):
+                output = results.get(dimension)
+                if isinstance(output, dict) and _is_number(output.get("score")):
+                    score_values[dimension].append(float(output["score"]))
+            hallucination = results.get("hallucination")
+            if isinstance(hallucination, dict):
+                count, flagged = _claim_counts(hallucination)
+                claim_total += count
+                flagged_total += flagged
+
+    averages = {
+        name: (sum(values) / len(values) if values else None)
+        for name, values in score_values.items()
+    }
+    return {
+        "total_records": len(records),
+        "completed_records": completed,
+        "partial_records": partial,
+        "failed_records": failed,
+        "invalid_records": invalid,
+        "verdict_counts": verdict_counts,
+        "average_scores": averages,
+        "assessable_hallucination_claims": claim_total,
+        "flagged_hallucination_claims": flagged_total,
+        "hallucination_frequency": flagged_total / claim_total if claim_total else None,
+    }
+
+
+def batch_results_table(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    # Build one readable row for every valid, failed, or invalid CSV record.
+    table_rows: list[dict[str, Any]] = []
+    for record in records:
+        evaluation = record.get("evaluation")
+        evaluation = evaluation if isinstance(evaluation, dict) else {}
+        payload = record.get("payload")
+        payload = payload if isinstance(payload, dict) else {}
+        results = evaluation.get("results")
+        results = results if isinstance(results, dict) else {}
+
+        def score_for(dimension: str) -> Any:
+            item = results.get(dimension)
+            return item.get("score") if isinstance(item, dict) else None
+
+        response_id = (
+            evaluation.get("submission_id")
+            or evaluation.get("evaluation_id")
+            or "Unavailable"
+        )
+        table_rows.append({
+            "CSV row": record.get("row_number", "Unknown"),
+            "Question": payload.get("question", ""),
+            "Response ID": response_id,
+            "Relevance": score_for("relevance"),
+            "Accuracy": score_for("accuracy"),
+            "Hallucination safety": score_for("hallucination"),
+            "Completeness": score_for("completeness"),
+            "Overall score": evaluation.get("overall_score"),
+            "Verdict": evaluation.get("final_verdict", "Unavailable"),
+            "Status": record.get("status", "failed"),
+        })
+    return table_rows
+
+
+def batch_results_csv(records: list[dict[str, Any]]) -> str:
+    output = io.StringIO(newline="")
+    fields = [
+        "row_number", "question", "response_id", "status",
+        "submission_id", "evaluation_id", "evaluation_status",
+        "relevance_score", "accuracy_score",
+        "hallucination_score", "completeness_score", "overall_score",
+        "final_verdict", "error",
+    ]
+    writer = csv.DictWriter(output, fieldnames=fields)
+    writer.writeheader()
+
+    for record in records:
+        evaluation = record.get("evaluation")
+        evaluation = evaluation if isinstance(evaluation, dict) else {}
+        results = evaluation.get("results")
+        results = results if isinstance(results, dict) else {}
+        payload = record.get("payload")
+        payload = payload if isinstance(payload, dict) else {}
+        row = {
+            "row_number": record.get("row_number"),
+            "question": payload.get("question", ""),
+            "response_id": (
+                evaluation.get("submission_id")
+                or evaluation.get("evaluation_id")
+            ),
+            "status": record.get("status", "failed"),
+            "submission_id": evaluation.get("submission_id"),
+            "evaluation_id": evaluation.get("evaluation_id"),
+            "evaluation_status": evaluation.get("evaluation_status"),
+            "overall_score": evaluation.get("overall_score"),
+            "final_verdict": evaluation.get("final_verdict"),
+            "error": record.get("error"),
+        }
+        for dimension in ("relevance", "accuracy", "hallucination", "completeness"):
+            output_item = results.get(dimension)
+            row[f"{dimension}_score"] = (
+                output_item.get("score") if isinstance(output_item, dict) else None
+            )
+        writer.writerow(row)
+
+    return output.getvalue()

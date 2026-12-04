@@ -5,6 +5,7 @@ JUDGE_LABELS = {
     "relevance": "Relevance",
     "accuracy": "Accuracy",
     "hallucination": "Hallucination Safety",
+    "completeness": "Completeness",
 }
 
 
@@ -73,6 +74,6 @@ def evaluation_notice(result: dict[str, Any]) -> tuple[str, str]:
         )
 
     if len(scored) == len(JUDGE_LABELS):
-        return "success", "All three judges returned numerical assessments."
+        return "success", f"All {len(scored)} judges returned numerical assessments."
 
     return "warning", "The evaluation finished, but judge results are incomplete."
