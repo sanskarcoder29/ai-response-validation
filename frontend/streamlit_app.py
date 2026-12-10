@@ -1,10 +1,13 @@
-
 import os
+import re
 from pathlib import Path
 
+import pandas as pd
 import requests
 import streamlit as st
 
+from backend.app import storage
+from backend.app.pdf_reports import generate_batch_pdf
 from status_utils import evaluation_notice
 
 try:
@@ -179,6 +182,15 @@ st.sidebar.caption(
 
 def pretty_label(value):
     return str(value).replace("_", " ").strip().capitalize()
+
+
+def pdf_report_filename(source_name, batch_id=None):
+    """Build a safe, distinct filename for a batch PDF report."""
+    source = Path(str(source_name or "batch")).name
+    stem = Path(source).stem or "batch"
+    safe_stem = re.sub(r"[^A-Za-z0-9_-]+", "_", stem).strip("_") or "batch"
+    batch_suffix = str(batch_id or "session")[:8]
+    return f"{safe_stem}_{batch_suffix}_evaluation_report.pdf"
 
 
 def render_detail(label, value):
@@ -462,10 +474,11 @@ st.markdown(
 # Main application tabs
 # --------------------------------------------------
 
-evaluate_tab, saved_tab, batch_tab = st.tabs([
+evaluate_tab, saved_tab, batch_tab, dashboard_tab = st.tabs([
     "Evaluate Response",
     "Retrieve Saved Evaluation",
     "Batch Evaluation",
+    "Batch Dashboard",
 ])
 
 
@@ -677,6 +690,9 @@ with saved_tab:
 
 
 # --------------------------------------------------
+# Tab 3: Batch evaluation
+# --------------------------------------------------
+
 with batch_tab:
     from frontend.batch_utils import (
         aggregate_batch_results,
@@ -821,12 +837,60 @@ with batch_tab:
                     else:
                         batch_records.append(row_lookup[row["row_number"]])
 
+                # Calculate the final batch summary once and persist the batch.
+                batch_summary = aggregate_batch_results(batch_records)
+                batch_id = None
+                persistence_error = None
+
+                try:
+                    saved_batch = storage.save_batch_run(
+                        source_name=uploaded_batch.name,
+                        summary=batch_summary,
+                        records=batch_records,
+                    )
+                    batch_id = saved_batch["batch_id"]
+                    batch_created_at = (
+                        saved_batch.get("created_at")
+                        if isinstance(saved_batch, dict)
+                        else None
+                    )
+
+                    # The storage save result may return only the batch ID.
+                    # Retrieve the persisted batch metadata so the current-session
+                    # PDF can include the same creation timestamp as historical PDFs.
+                    if not batch_created_at and batch_id:
+                        try:
+                            persisted_batch = storage.get_batch_run(batch_id)
+                            if isinstance(persisted_batch, dict):
+                                batch_created_at = persisted_batch.get("created_at")
+                        except Exception:
+                            # The batch remains usable even if metadata lookup fails.
+                            batch_created_at = None
+                except Exception as exc:
+                    # Keep the in-session results available even if database
+                    # persistence fails. The warning is shown below.
+                    persistence_error = (
+                        f"{type(exc).__name__}: {exc}"
+                    )
+
                 st.session_state["m34_last_batch"] = {
+                    "batch_id": batch_id,
+                    "created_at": batch_created_at if batch_id else None,
                     "records": batch_records,
-                    "summary": aggregate_batch_results(batch_records),
+                    "summary": batch_summary,
                     "source_name": uploaded_batch.name,
+                    "persistence_error": persistence_error,
                 }
-                progress_text.success("Batch evaluation processing finished.")
+
+                if batch_id:
+                    progress_text.success(
+                        "Batch evaluation finished and saved to historical records."
+                    )
+                else:
+                    progress_text.warning(
+                        "Batch evaluation finished, but historical storage failed: "
+                        f"{persistence_error}"
+                    )
 
     saved_batch = st.session_state.get("m34_last_batch")
     if isinstance(saved_batch, dict):
@@ -835,6 +899,16 @@ with batch_tab:
         st.divider()
         st.subheader("Batch results")
         st.caption(f"Source file: {saved_batch.get('source_name', 'CSV upload')}")
+
+        if saved_batch.get("batch_id"):
+            st.caption(f"Saved batch ID: {saved_batch['batch_id']}")
+
+        if saved_batch.get("persistence_error"):
+            st.warning(
+                "These results are available only in the current session because "
+                "saving the historical batch failed: "
+                f"{saved_batch['persistence_error']}"
+            )
 
         metric_columns = st.columns(4)
         metric_columns[0].metric("Total rows", summary.get("total_records", 0))
@@ -955,6 +1029,527 @@ with batch_tab:
             mime="text/csv",
             key="m34_download_batch_results",
         )
+
+        # Generate a PDF from the current in-session batch. This also works
+        # when database persistence failed, because the records remain in memory.
+        try:
+            batch_pdf = generate_batch_pdf(
+                {
+                    "batch_id": saved_batch.get("batch_id"),
+                    "created_at": saved_batch.get("created_at"),
+                    "source_name": saved_batch.get("source_name", "CSV upload"),
+                    "summary": summary,
+                    "records": batch_records,
+                }
+            )
+            st.download_button(
+                "Download batch evaluation PDF",
+                data=batch_pdf,
+                file_name=pdf_report_filename(
+                    saved_batch.get("source_name"),
+                    saved_batch.get("batch_id"),
+                ),
+                mime="application/pdf",
+                key="m34_download_batch_pdf",
+            )
+        except Exception as exc:
+            st.error(
+                "Could not generate the batch PDF report: "
+                f"{type(exc).__name__}: {exc}"
+            )
+
+
+# --------------------------------------------------
+# Tab 4: Historical batch dashboard
+# --------------------------------------------------
+
+with dashboard_tab:
+    from collections import defaultdict
+
+    from frontend.batch_utils import (
+        aggregate_batch_results,
+        batch_results_csv,
+        dashboard_completeness_summary,
+        dashboard_dimension_distribution,
+        dashboard_issue_summary,
+        dashboard_records_csv,
+        dashboard_records_table,
+        filter_dashboard_records,
+    )
+
+    st.subheader("Unified Evaluation Dashboard")
+    st.write(
+        "Explore saved single-response and batch evaluations together. "
+        "All statistics are calculated from structured SQLite evaluation records."
+    )
+
+    try:
+        dashboard_records = storage.get_dashboard_records(
+            evaluation_limit=10000,
+            batch_limit=500,
+        )
+    except Exception as exc:
+        dashboard_records = []
+        st.error(
+            "Could not retrieve unified evaluation history from SQLite: "
+            f"{type(exc).__name__}: {exc}"
+        )
+
+    if not dashboard_records:
+        st.info(
+            "No saved evaluation records are available yet. Run a single or batch "
+            "evaluation to populate this dashboard."
+        )
+    else:
+        batch_lookup = {}
+        for record in dashboard_records:
+            batch_id = record.get("batch_id")
+            if batch_id:
+                batch_lookup.setdefault(
+                    batch_id,
+                    {
+                        "source_name": record.get("source_name") or "CSV upload",
+                        "created_at": record.get("created_at") or "",
+                    },
+                )
+
+        statuses = sorted({
+            str(
+                (record.get("evaluation") or {}).get("evaluation_status")
+                or record.get("status")
+                or "unknown"
+            ).lower()
+            for record in dashboard_records
+        })
+        batch_options = ["All"] + list(batch_lookup.keys())
+        verdict_options = [
+            "All", "Pass", "Needs Improvement", "Fail", "Unavailable"
+        ]
+        source_options = ["All", "single", "batch"]
+        status_options = ["All"] + statuses
+
+        st.markdown("### Dashboard filters")
+        filter_columns = st.columns(3)
+        selected_source = filter_columns[0].selectbox(
+            "Evaluation source",
+            options=source_options,
+            format_func=lambda value: {
+                "All": "All sources",
+                "single": "Single evaluations",
+                "batch": "Batch evaluations",
+            }.get(value, value),
+            key="m43_dashboard_source_filter",
+        )
+        selected_verdict = filter_columns[1].selectbox(
+            "Final verdict",
+            options=verdict_options,
+            key="m43_dashboard_verdict_filter",
+        )
+        selected_status = filter_columns[2].selectbox(
+            "Evaluation status",
+            options=status_options,
+            key="m43_dashboard_status_filter",
+        )
+
+        second_filter_columns = st.columns(2)
+        selected_batch = second_filter_columns[0].selectbox(
+            "Evaluation batch",
+            options=batch_options,
+            format_func=lambda value: (
+                "All batches" if value == "All" else
+                f"{batch_lookup[value]['source_name']} | "
+                f"{str(batch_lookup[value]['created_at'])[:19]} | {value[:8]}"
+            ),
+            key="m43_dashboard_batch_filter",
+        )
+        selected_score_range = second_filter_columns[1].slider(
+            "Weighted overall score range",
+            min_value=0.0,
+            max_value=10.0,
+            value=(0.0, 10.0),
+            step=0.5,
+            help=(
+                "When narrowed, records without an available weighted score "
+                "are excluded from the score-range result."
+            ),
+            key="m43_dashboard_score_filter",
+        )
+
+        filtered_records = filter_dashboard_records(
+            dashboard_records,
+            verdict=selected_verdict,
+            min_score=selected_score_range[0],
+            max_score=selected_score_range[1],
+            source_type=selected_source,
+            batch_id=selected_batch,
+            evaluation_status=selected_status,
+        )
+        evaluated_records = [
+            record for record in filtered_records
+            if isinstance(record.get("evaluation"), dict)
+        ]
+        summary = aggregate_batch_results(filtered_records)
+        verdict_counts = summary.get("verdict_counts", {})
+        known_verdict_count = sum(verdict_counts.values())
+
+        def _verdict_count(name):
+            return sum(
+                count for label, count in verdict_counts.items()
+                if str(label).strip().lower() == name.lower()
+            )
+
+        pass_count = _verdict_count("Pass")
+        improvement_count = _verdict_count("Needs Improvement")
+        fail_count = _verdict_count("Fail")
+        pass_rate = pass_count / known_verdict_count if known_verdict_count else None
+        fail_rate = fail_count / known_verdict_count if known_verdict_count else None
+        improvement_rate = (
+            improvement_count / known_verdict_count
+            if known_verdict_count else None
+        )
+
+        st.divider()
+        st.markdown("### Combined evaluation statistics")
+        overview_columns = st.columns(5)
+        overview_columns[0].metric("Evaluation records", len(evaluated_records))
+        overview_columns[1].metric("Pass", pass_count)
+        overview_columns[2].metric("Needs Improvement", improvement_count)
+        overview_columns[3].metric("Fail", fail_count)
+        overview_columns[4].metric(
+            "Rows without evaluation",
+            len(filtered_records) - len(evaluated_records),
+        )
+
+        rate_columns = st.columns(3)
+        rate_columns[0].metric(
+            "Pass rate",
+            f"{pass_rate:.1%}" if pass_rate is not None else "Unavailable",
+        )
+        rate_columns[1].metric(
+            "Needs Improvement rate",
+            f"{improvement_rate:.1%}" if improvement_rate is not None else "Unavailable",
+        )
+        rate_columns[2].metric(
+            "Fail rate",
+            f"{fail_rate:.1%}" if fail_rate is not None else "Unavailable",
+        )
+        if known_verdict_count:
+            st.caption(
+                f"Verdict percentages use {known_verdict_count} records with an "
+                "available final verdict. Partial evaluations remain included "
+                "when the Verdict Agent returned a verdict."
+            )
+        else:
+            st.info("Verdict rates are unavailable because no final verdicts are present.")
+
+        status_columns = st.columns(4)
+        status_columns[0].metric("Completed", summary.get("completed_records", 0))
+        status_columns[1].metric("Partial", summary.get("partial_records", 0))
+        status_columns[2].metric("Failed", summary.get("failed_records", 0))
+        status_columns[3].metric("Invalid", summary.get("invalid_records", 0))
+
+        st.markdown("### Average dimension scores")
+        averages = summary.get("average_scores", {})
+        dimension_columns = st.columns(5)
+        for column, key, label in zip(
+            dimension_columns,
+            ("relevance", "accuracy", "hallucination", "completeness", "overall_score"),
+            ("Relevance", "Accuracy", "Hallucination safety", "Completeness", "Overall"),
+        ):
+            value = averages.get(key)
+            column.metric(
+                label,
+                f"{value:.2f} / 10"
+                if isinstance(value, (int, float)) and not isinstance(value, bool)
+                else "Unavailable",
+            )
+
+        hallucination_frequency = summary.get("hallucination_frequency")
+        hallucination_columns = st.columns(3)
+        hallucination_columns[0].metric(
+            "Assessable claims",
+            summary.get("assessable_hallucination_claims", 0),
+        )
+        hallucination_columns[1].metric(
+            "Flagged claims",
+            summary.get("flagged_hallucination_claims", 0),
+        )
+        hallucination_columns[2].metric(
+            "Unsupported / contradicted frequency",
+            f"{hallucination_frequency:.1%}"
+            if hallucination_frequency is not None else "Unavailable",
+        )
+        st.caption(
+            "Frequency is flagged claims divided by assessable claims. Records "
+            "without assessable claims are excluded; unavailable is not zero."
+        )
+
+        st.markdown("### Individual dimension score distributions")
+        distribution_rows = dashboard_dimension_distribution(filtered_records)
+        if distribution_rows:
+            distribution_frame = pd.DataFrame(distribution_rows)
+            distribution_pivot = distribution_frame.pivot(
+                index="Score range",
+                columns="Dimension",
+                values="Responses",
+            ).fillna(0)
+            st.bar_chart(distribution_pivot)
+            st.dataframe(
+                distribution_frame,
+                use_container_width=True,
+                hide_index=True,
+            )
+            st.caption(
+                "Score bands count numerical judge scores. Missing dimension "
+                "scores are excluded rather than assigned to the zero band."
+            )
+        else:
+            st.info("No numerical dimension scores are available for these filters.")
+
+        st.markdown("### Completeness and missing-information analysis")
+        completeness_summary = dashboard_completeness_summary(filtered_records)
+        completeness_columns = st.columns(3)
+        completeness_columns[0].metric(
+            "Responses with missing / partial aspects",
+            completeness_summary["responses_with_gaps"],
+        )
+        completeness_columns[1].metric(
+            "Missing aspects",
+            completeness_summary["missing_aspect_count"],
+        )
+        completeness_columns[2].metric(
+            "Partially addressed aspects",
+            completeness_summary["partially_addressed_count"],
+        )
+        if completeness_summary["top_gaps"]:
+            st.dataframe(
+                completeness_summary["top_gaps"],
+                use_container_width=True,
+                hide_index=True,
+            )
+        else:
+            st.info("No explicit missing or partially addressed aspects were reported.")
+
+        st.markdown("### Most frequent evaluation issues")
+        issue_summary = dashboard_issue_summary(filtered_records)
+        issue_columns = st.columns(4)
+        issue_columns[0].metric("Low accuracy responses", issue_summary["low_accuracy_responses"])
+        issue_columns[1].metric("Low relevance responses", issue_summary["low_relevance_responses"])
+        issue_columns[2].metric("Incomplete responses", issue_summary["incomplete_responses"])
+        issue_columns[3].metric("Responses with flagged claims", issue_summary["responses_with_flagged_claims"])
+        st.caption(
+            f"Flagged claim count across these records: {issue_summary['flagged_claims']}. "
+            "Low accuracy / relevance uses scores below 5/10; low completeness "
+            "uses explicit gaps or a score below 8/10."
+        )
+        if issue_summary["common_issues"]:
+            st.dataframe(
+                issue_summary["common_issues"],
+                use_container_width=True,
+                hide_index=True,
+            )
+        else:
+            st.info("No recurring textual judge issues were reported.")
+
+        st.markdown("### Quality trends over time")
+        trend_groups = defaultdict(list)
+        trend_metadata = {}
+        for record in filtered_records:
+            if record.get("source_type") == "batch" and record.get("batch_id"):
+                group_key = "batch:" + str(record["batch_id"])
+                label = (
+                    f"{record.get('source_name') or 'CSV upload'} | "
+                    f"{str(record.get('created_at') or '')[:19]}"
+                )
+            else:
+                group_key = "single:" + str(record.get("record_id"))
+                label = (
+                    f"Single evaluation | {str(record.get('created_at') or '')[:19]} | "
+                    f"{str(record.get('record_id') or '')[:8]}"
+                )
+            trend_groups[group_key].append(record)
+            trend_metadata[group_key] = label
+
+        trend_rows = []
+        for group_key, group_records in trend_groups.items():
+            group_summary = aggregate_batch_results(group_records)
+            group_averages = group_summary.get("average_scores", {})
+            group_verdicts = group_summary.get("verdict_counts", {})
+            trend_rows.append({
+                "Run / evaluation": trend_metadata[group_key],
+                "Relevance": group_averages.get("relevance"),
+                "Accuracy": group_averages.get("accuracy"),
+                "Hallucination safety": group_averages.get("hallucination"),
+                "Completeness": group_averages.get("completeness"),
+                "Overall": group_averages.get("overall_score"),
+                "Pass": group_verdicts.get("Pass", 0),
+                "Needs Improvement": group_verdicts.get("Needs Improvement", 0),
+                "Fail": group_verdicts.get("Fail", 0),
+            })
+
+        if trend_rows:
+            trend_frame = pd.DataFrame(trend_rows)
+            score_trend_columns = [
+                "Relevance", "Accuracy", "Hallucination safety", "Completeness", "Overall"
+            ]
+            st.line_chart(
+                trend_frame.set_index("Run / evaluation")[score_trend_columns]
+            )
+            st.bar_chart(
+                trend_frame.set_index("Run / evaluation")[
+                    ["Pass", "Needs Improvement", "Fail"]
+                ]
+            )
+            st.dataframe(
+                trend_frame,
+                use_container_width=True,
+                hide_index=True,
+            )
+        else:
+            st.info("No trend data is available for the selected filters.")
+
+        st.markdown("### Evaluation records and drill-down")
+        search_text = st.text_input(
+            "Search question, verdict, source or evaluation ID",
+            key="m43_dashboard_search",
+        ).strip().casefold()
+        searchable_records = filtered_records
+        if search_text:
+            searchable_records = [
+                record for record in filtered_records
+                if search_text in " ".join([
+                    str((record.get("payload") or {}).get("question", "")),
+                    str(record.get("source_name") or ""),
+                    str(record.get("record_id") or ""),
+                    str((record.get("evaluation") or {}).get("final_verdict", "")),
+                ]).casefold()
+            ]
+
+        record_rows = dashboard_records_table(searchable_records)
+        if record_rows:
+            st.dataframe(
+                record_rows,
+                use_container_width=True,
+                hide_index=True,
+            )
+            record_ids = [str(record.get("record_id")) for record in searchable_records]
+            record_lookup = {
+                str(record.get("record_id")): record
+                for record in searchable_records
+            }
+            selected_record_id = st.selectbox(
+                "Inspect an individual evaluation",
+                options=record_ids,
+                format_func=lambda record_id: (
+                    f"{record_lookup[record_id].get('source_label', 'Evaluation')} | "
+                    f"{record_lookup[record_id].get('record_id', '')[:12]} | "
+                    f"{str((record_lookup[record_id].get('evaluation') or {}).get('final_verdict') or 'Unavailable')}"
+                ),
+                key="m43_dashboard_record_selector",
+            )
+            selected_record = record_lookup[selected_record_id]
+            if isinstance(selected_record.get("evaluation"), dict):
+                render_evaluation(selected_record["evaluation"], metadata={
+                    "evaluation_id": selected_record_id,
+                    "submission_id": (selected_record["evaluation"].get("submission_id")),
+                })
+            else:
+                st.warning(
+                    "This batch row has no saved evaluation object. "
+                    f"Processing status: {selected_record.get('status', 'unknown')}"
+                )
+                st.write(selected_record.get("error") or "No row-level error details were saved.")
+                st.write((selected_record.get("payload") or {}).get("question", ""))
+        else:
+            st.info("No records match the current search and dashboard filters.")
+
+        st.download_button(
+            "Download filtered dashboard records CSV",
+            data=dashboard_records_csv(filtered_records),
+            file_name="ai_response_unified_dashboard_records.csv",
+            mime="text/csv",
+            key="m43_download_unified_dashboard_csv",
+        )
+
+    st.divider()
+    st.markdown("### Saved batch report export")
+    st.write(
+        "Select a saved batch to review its original batch summary and export "
+        "the corresponding CSV or PDF report."
+    )
+    try:
+        batch_history = storage.get_batch_runs(limit=100)
+    except Exception as exc:
+        batch_history = []
+        st.error(
+            "Could not retrieve saved batch history: "
+            f"{type(exc).__name__}: {exc}"
+        )
+
+    if not batch_history:
+        st.info("No saved batch runs are available for batch report export.")
+    else:
+        batch_details = {}
+        for batch_item in batch_history:
+            try:
+                detail = storage.get_batch_run(batch_item["batch_id"])
+            except Exception as exc:
+                st.warning(
+                    f"Could not load batch {batch_item['batch_id']}: "
+                    f"{type(exc).__name__}: {exc}"
+                )
+                continue
+            if detail is not None:
+                batch_details[detail["batch_id"]] = detail
+
+        if batch_details:
+            batch_ids = list(batch_details.keys())
+            selected_batch_id = st.selectbox(
+                "Select a saved batch for report export",
+                options=batch_ids,
+                format_func=lambda batch_id: (
+                    f"{batch_details[batch_id].get('source_name', 'CSV upload')} | "
+                    f"{str(batch_details[batch_id].get('created_at', ''))[:19]} | "
+                    f"{batch_id[:8]}"
+                ),
+                key="m43_saved_batch_report_selector",
+            )
+            selected_batch_detail = batch_details[selected_batch_id]
+            st.caption(f"Batch ID: {selected_batch_id}")
+            st.caption(f"Source file: {selected_batch_detail.get('source_name', 'CSV upload')}")
+            st.caption(f"Created at: {selected_batch_detail.get('created_at', 'Unavailable')}")
+            selected_batch_records = selected_batch_detail.get("records", [])
+            selected_batch_rows = batch_results_table(selected_batch_records)
+            if selected_batch_rows:
+                st.dataframe(
+                    selected_batch_rows,
+                    use_container_width=True,
+                    hide_index=True,
+                )
+            st.download_button(
+                "Download selected batch CSV",
+                data=batch_results_csv(selected_batch_records),
+                file_name=f"{Path(selected_batch_detail.get('source_name') or 'batch').stem}_{selected_batch_id[:8]}_results.csv",
+                mime="text/csv",
+                key=f"m43_download_batch_csv_{selected_batch_id}",
+            )
+            try:
+                selected_batch_pdf = generate_batch_pdf(selected_batch_detail)
+                st.download_button(
+                    "Download selected batch PDF report",
+                    data=selected_batch_pdf,
+                    file_name=pdf_report_filename(
+                        selected_batch_detail.get("source_name"),
+                        selected_batch_id,
+                    ),
+                    mime="application/pdf",
+                    key=f"m43_download_batch_pdf_{selected_batch_id}",
+                )
+            except Exception as exc:
+                st.error(
+                    "Could not generate the selected batch PDF report: "
+                    f"{type(exc).__name__}: {exc}"
+                )
 
 
 # Footer

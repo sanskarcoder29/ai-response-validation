@@ -251,3 +251,54 @@ def test_batch_aggregation_counts_failed_and_invalid_rows_independently():
     assert summary["failed_records"] == 1
     assert summary["invalid_records"] == 1
     assert summary["verdict_counts"] == {"Pass": 1}
+
+
+def test_claim_counts_deduplicate_assessments_and_flags():
+    from frontend.batch_utils import _claim_counts
+
+    hallucination_result = {
+        "claim_assessments": [
+            {
+                "claim_id": "C1",
+                "classification": "supported",
+                "finding_types": [],
+            },
+            {
+                "claim_id": "C2",
+                "classification": "insufficient_evidence",
+                "finding_types": ["unsupported"],
+            },
+            {
+                "claim_id": "C3",
+                "classification": "insufficient_evidence",
+                "finding_types": [],
+            },
+        ],
+        "hallucination_flags": [
+            {
+                "claim_id": "C2",
+                "finding_type": "unsupported",
+                "reasoning": "No source supports the claim.",
+            }
+        ],
+    }
+
+    # C1 is supported, C2 is explicitly unsupported, and C3 is only
+    # insufficiently evidenced. The C2 flag must not count as another claim.
+    assert _claim_counts(hallucination_result) == (2, 1)
+
+
+def test_claim_counts_flag_only_legacy_result_once():
+    from frontend.batch_utils import _claim_counts
+
+    result = {
+        "hallucination_flags": [
+            {
+                "claim_id": "legacy-C1",
+                "finding_type": "contradicted",
+                "reasoning": "Conflicts with the evidence.",
+            }
+        ]
+    }
+
+    assert _claim_counts(result) == (1, 1)

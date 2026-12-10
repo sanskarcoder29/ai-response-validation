@@ -1,0 +1,23 @@
+AI RESPONSE VALIDATION — TEST EVIDENCE
+Date: 10 December 2026
+Environment: User's Windows local project, project virtual environment active
+
+Full regression suite:
+Command: python -m pytest --cache-clear -q
+Result: 221 passed, 1 warning in 4.15 seconds.
+Failures: 0.
+Warning: non-fatal Starlette deprecation warning associated with the HTTPX TestClient integration.
+
+Focused PDF suite after claim-text fix V2:
+Command: python -m pytest tests\test_pdf_reports.py tests\test_pdf_recommendations.py tests\test_pdf_flagged_claims.py -q
+Result: 18 passed in 0.89 seconds.
+
+Targeted M4.3 test group previously reported: 25 passed.
+Strict CSV test group previously reported: 18 passed.
+
+Live batch evidence:
+ChatGPT/GPT-6-labelled batch: 4 records; 3 completed, 1 partial, 0 failed/invalid.
+Gemini batch: 4 records; 4 completed, 0 partial, 0 failed/invalid.
+
+Performance boundary:
+Synthetic 1/25/50/100-row tests use mocked evaluators. They validate code paths/aggregation and are not live Gemini throughput measurements.
