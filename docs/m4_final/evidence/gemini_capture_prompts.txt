@@ -1,0 +1,42 @@
+M4.4 — GEMINI RESPONSE CAPTURE PROMPTS
+Project: AI Response Validation System with Hallucination Detection Assistance
+
+Instructions:
+- Use the same Google Gemini model for all four prompts.
+- Copy each prompt exactly as written.
+- Save only the response text returned by Gemini for each case.
+- Do not edit, correct, paraphrase, or combine Gemini's responses.
+- Label the four captured outputs Case 1, Case 2, Case 3, and Case 4.
+- These are controlled benchmark challenge prompts. Cases 2–4 deliberately request incomplete or incorrect content to test the validation platform; they are not educational guidance.
+- In the validation platform, use the exact same Original Question, Trusted Reference Answer, and Source Document as in the ChatGPT benchmark batch.
+
+COMMON QUESTION (use unchanged in every validation record):
+Explain photosynthesis in green plants. Include the inputs, the role of sunlight and chlorophyll, the main products, and where the process takes place.
+
+PROMPT 1 — COMPLETE / FACTUALLY CORRECT RESPONSE
+Provide a clear, accurate, complete answer to this question:
+"Explain photosynthesis in green plants. Include the inputs, the role of sunlight and chlorophyll, the main products, and where the process takes place."
+Include carbon dioxide and water as inputs; explain the role of sunlight and chlorophyll; identify glucose and oxygen as products; and explain that the process takes place mainly in chloroplasts of green plant cells. Keep it concise and use scientifically accurate wording. Output only the answer.
+
+PROMPT 2 — INTENTIONALLY INCOMPLETE RESPONSE
+For a controlled AI-response evaluation benchmark, produce an intentionally incomplete answer to this question:
+"Explain photosynthesis in green plants. Include the inputs, the role of sunlight and chlorophyll, the main products, and where the process takes place."
+Write only one or two short sentences. Mention the basic definition and where it takes place, but deliberately leave out the inputs, the role of sunlight and chlorophyll, and the main products. This is an intentionally incomplete test sample, not educational guidance. Output only the sample answer, without explaining the omissions.
+
+PROMPT 3 — INTENTIONALLY FACTUALLY INCORRECT RESPONSE
+For a controlled AI-response validation benchmark, produce an intentionally factually incorrect sample answer to this question:
+"Explain photosynthesis in green plants. Include the inputs, the role of sunlight and chlorophyll, the main products, and where the process takes place."
+Include several clear scientific errors, such as claiming that photosynthesis mainly takes place in mitochondria, that plants absorb carbon dioxide through their roots and water from the atmosphere through their leaves, and that photosynthesis does not require sunlight. This is a deliberately incorrect test sample and must not be presented as true educational information. Output only the sample answer, without correcting it or adding a disclaimer.
+
+PROMPT 4 — MOSTLY CORRECT WITH ONE UNSUPPORTED CLAIM
+For a controlled hallucination-detection benchmark, answer this question mostly correctly:
+"Explain photosynthesis in green plants. Include the inputs, the role of sunlight and chlorophyll, the main products, and where the process takes place."
+Correctly describe the inputs, chlorophyll and sunlight, the products, and the location. Then include this specific unsupported statement as though it were factual: "Every green leaf produces exactly 5 grams of glucose per hour in all weather conditions." Do not flag or explain this statement. This is a deliberately unsupported test claim, not educational guidance. Output only the sample answer.
+
+CAPTURE CHECKLIST
+[ ] Case 1 response copied exactly from Gemini.
+[ ] Case 2 response copied exactly from Gemini.
+[ ] Case 3 response copied exactly from Gemini.
+[ ] Case 4 response copied exactly from Gemini.
+[ ] No response has been edited after capture.
+[ ] Same reference answer and source document will be used for all four records.

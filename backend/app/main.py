@@ -1,49 +1,59 @@
-"""FastAPI entry point for the Milestone 1 input and retrieval modules."""
+"""FastAPI entry point for the AI Response Validation System."""
+
+from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator
 
 from fastapi import FastAPI
 
 from backend.app.schemas import EvaluationSubmission, KnowledgeSearchRequest
 from backend.app.storage import initialize_database, save_submission
 
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Initialize persistent storage before the API accepts requests."""
+    initialize_database()
+    yield
+
+
 app = FastAPI(
     title="AI Response Validation API",
     description=(
-        "Milestone 1 API for submitting an AI response and retrieving reference evidence. "
-        "Automated judge-agent evaluation will be added in a later milestone."
+        "Validate AI-generated responses through relevance, factual accuracy, "
+        "hallucination-safety and completeness judges; retrieve reference evidence; "
+        "and persist structured evaluations for dashboard and PDF reporting."
     ),
-    version="0.1.0",
+    version="1.0.0",
+    lifespan=lifespan,
 )
 
 
-@app.on_event("startup")
-def on_startup() -> None:
-    initialize_database()
-
-
-@app.get("/health")
+@app.get("/health", tags=["Health"])
 def health_check() -> dict[str, str]:
+    """Return API liveness information."""
     return {"status": "ok", "service": "ai-response-validation-api"}
 
 
-@app.post("/submissions", status_code=201)
+@app.post("/submissions", status_code=201, tags=["Submissions"])
 def create_submission(submission: EvaluationSubmission) -> dict[str, str]:
-    """Validate and persist a user submission; this endpoint does not score it yet."""
+    """Validate and save an input without running the judge workflow.
+
+    Use POST /evaluations to run the complete four-judge evaluation workflow.
+    """
     saved = save_submission(submission.model_dump())
     return {
         **saved,
         "status": "accepted",
         "message": (
             "Submission stored successfully. "
-            "Automated evaluation is not enabled in Milestone 1."
+            "Use POST /evaluations to run automated evaluation."
         ),
     }
 
 
-@app.post("/knowledge-base/search")
+@app.post("/knowledge-base/search", tags=["Reference Knowledge Base"])
 def search_knowledge_base(request: KnowledgeSearchRequest) -> dict:
-    """Search the reference knowledge base when this endpoint is requested."""
-
-    # Import SQLite-based knowledge retrieval only when needed.
+    """Retrieve candidate reference passages from the local vector store."""
     from backend.app.knowledge_base import search_reference
 
     matches = search_reference(request.query, request.top_k)
@@ -55,5 +65,7 @@ def search_knowledge_base(request: KnowledgeSearchRequest) -> dict:
         "notice": "Retrieved passages are candidate evidence and require evaluation.",
     }
 
-from backend.app.evaluation_api import router as evaluation_router
+
+from backend.app.evaluation_api import router as evaluation_router  # noqa: E402
+
 app.include_router(evaluation_router)

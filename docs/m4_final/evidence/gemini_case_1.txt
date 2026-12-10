@@ -1,0 +1,11 @@
+Photosynthesis is the process by which green plants convert light energy into chemical energy.
+
+* **Location:** It takes place mainly in the **chloroplasts** of green plant cells, which are concentrated in the leaves.
+* **Inputs:** The plant takes in **carbon dioxide** ($\text{CO}_2$) from the air through tiny leaf pores (stomata) and absorbs **water** ($\text{H}_2\text{O}$) from the soil through its roots.
+* **Role of Sunlight and Chlorophyll:** **Chlorophyll**, the green pigment inside chloroplasts, absorbs light energy from **sunlight**. This energy powers the chemical reactions that break apart water molecules and combine them with carbon dioxide.
+* **Main Products:** The process produces **glucose** ($\text{C}_6\text{H}_{12}\text{O}_6$), a sugar the plant uses for energy, growth, and storage, and **oxygen** ($\text{O}_2$), which is released into the atmosphere as a byproduct.
+
+**Overall Equation:**
+
+
+$$6\text{CO}_2 + 6\text{H}_2\text{O} \xrightarrow{\text{sunlight, chlorophyll}} \text{C}_6\text{H}_{12}\text{O}_6 + 6\text{O}_2$$
