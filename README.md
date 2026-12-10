@@ -1,75 +1,161 @@
 # AI Response Validation System with Hallucination Detection Assistance
 
-**Project status:** Milestones 1–4 implementation and local validation completed within the documented scope. The final mentor-facing demonstration recording remains an operator activity.
+An evidence-aware platform for evaluating AI-generated answers across **relevance, factual accuracy, hallucination safety, and completeness**. It combines a Streamlit interface, FastAPI services, specialized LLM-as-a-Judge agents, retrieval-augmented evidence, deterministic verdict calculation, SQLite persistence, an evaluation dashboard, and PDF reporting.
 
-## Project summary
+> **Important:** This is a research and evaluation-assistance prototype. Model-generated scores and findings are advisory, can be affected by model/provider failures, and should be reviewed by a human. They are not a guarantee of factual correctness.
 
-This Python application evaluates AI-generated responses across four dimensions: Relevance, Factual Accuracy, Hallucination Safety, and Completeness. It combines a Streamlit interface, FastAPI evaluation API, Gemini-based judge agents, a local evidence-retrieval pipeline, a deterministic weighted verdict engine, SQLite persistence, a unified dashboard, and batch PDF exports.
+**Repository:** [sanskarcoder29/ai-response-validation](https://github.com/sanskarcoder29/ai-response-validation)
 
-The project is an evaluation-assistance tool. Its scores and labels are model-generated assessments grounded in supplied or retrieved evidence; they are not a guarantee of correctness and should be reviewed by a human.
+---
 
-## Implemented capabilities
+## Overview
 
-- Single-response submission, evaluation, result display, and saved-result retrieval.
-- Evidence preparation: a supplied source document is used directly; otherwise, the application attempts reference retrieval from the local knowledge base.
-- Four independent judge dimensions: relevance, factual accuracy, hallucination safety, and completeness.
-- Deterministic weighted verdicts with score coverage and critical-risk overrides.
-- CSV batch evaluation with row validation, sequential processing, row-level failure isolation, and SQLite batch history.
-- Unified dashboard for single and batch records, filters, score distributions, verdict counts, hallucination summaries, completeness gaps, issue summaries, trends, and drill-down.
-- PDF batch reports with metadata, aggregate results, recommendations, individual judge reasoning, claim assessments, completeness findings, evidence, and flagged claims.
+The system accepts a question and an AI-generated response. A reference answer and source document can also be supplied. Evidence is prepared from the supplied source document or, when no source document is provided, from the local reference knowledge base. Four specialized judge agents produce structured assessments. A deterministic Python verdict engine combines the available scores and reports score coverage and critical findings.
+
+Users can evaluate one response, retrieve a saved evaluation, or process a CSV batch. Structured results are stored in SQLite and used by the dashboard and PDF report generator.
+
+## Key capabilities
+
+- **Single-response evaluation** with a question, AI response, optional reference answer, and optional source document.
+- **Four evaluation dimensions:** relevance, factual accuracy, hallucination safety, and completeness.
+- **Evidence-grounded assessment** using a supplied source document or retrieved reference passages from the local knowledge base.
+- **Claim-level findings** with supporting evidence identifiers and agent reasoning.
+- **Deterministic weighted verdicts** with score coverage and critical-risk overrides.
+- **Saved evaluation retrieval** using an evaluation ID.
+- **CSV batch evaluation** with input validation, sequential processing, progress information, and row-level failure isolation.
+- **Unified dashboard** combining single and batch records, with filters, score distributions, verdict summaries, hallucination statistics, completeness gaps, trends, issue summaries, and drill-down.
+- **PDF batch reports** containing batch summaries, dimension scores, verdicts, recommendations, individual evaluation details, reasoning, evidence, and flagged claims.
+- **SQLite persistence** for submissions, evaluations, batches, and the local reference-vector index.
+
+## System architecture
+
+```mermaid
+flowchart TD
+    U[User] --> UI[Streamlit interface]
+    UI --> API[FastAPI backend]
+    API --> EV[Evidence preparation]
+    EV -->|Source document supplied| SD[Supplied source evidence]
+    EV -->|No source document| RET[RAG retrieval]
+    RET --> EMB[Gemini Embedding 2 query vector]
+    EMB --> VDB[SQLite reference-vector index]
+    VDB --> EVID[Ranked evidence passages]
+    SD --> ORCH[Evaluation orchestrator]
+    EVID --> ORCH
+    ORCH --> R[Relevance judge]
+    ORCH --> A[Accuracy judge]
+    ORCH --> H[Hallucination safety judge]
+    ORCH --> C[Completeness judge]
+    R --> VER[Deterministic verdict engine]
+    A --> VER
+    H --> VER
+    C --> VER
+    VER --> DB[(SQLite evaluation storage)]
+    DB --> DASH[Dashboard]
+    DB --> PDF[PDF report export]
+```
+
+A supplied `source_document` takes precedence and is used directly as evidence; in that case, the knowledge-base retrieval branch is bypassed. When no source document is supplied, the system attempts retrieval from the local vector index. Query embedding uses the Gemini API; vector similarity search is performed locally with NumPy.
+
+## Evaluation dimensions and verdict policy
+
+Each judge uses a 0–10 score when the dimension is assessable. Missing or unavailable scores are not silently converted to zero.
+
+| Dimension | Weight | Purpose |
+|---|---:|---|
+| Factual Accuracy | 30% | Assesses factual claims against the reference answer and evidence. |
+| Relevance | 20% | Checks whether the response addresses the question and requested scope. |
+| Completeness | 25% | Checks whether the requested aspects are addressed, partially addressed, or missing. |
+| Hallucination Safety | 25% | Assesses whether claims are supported, contradicted, or insufficiently evidenced. |
+
+The verdict engine normalizes the weighted score over dimensions with available numeric scores and reports score coverage separately.
+
+- **Pass:** weighted score of at least 8.0/10 with full score coverage.
+- **Needs Improvement:** weighted score from 5.0 to below 8.0, or incomplete score coverage where a Pass is withheld.
+- **Fail:** weighted score below 5.0, or a qualifying critical hallucination/contradiction override.
+
+These weights and thresholds are project-specific policy choices, not a universal evaluation standard. See the [scoring rubric](docs/m4_final/01_Documentation/SCORING_RUBRIC.md) for the detailed rules and rubric versions.
 
 ## Technology stack
 
-- Python 3.11 or later (the project has been run in the user's Windows environment).
-- FastAPI, Pydantic, Uvicorn.
-- Streamlit.
-- Google Gemini REST API for the four judge agents and Gemini Embedding 2 query embeddings.
-- SQLite for submissions, evaluations, batch history, and the reference vector index.
-- NumPy for cosine similarity.
-- ReportLab for PDF report generation.
-- pytest for automated tests.
+- **Language:** Python 3.11 or later
+- **Backend:** FastAPI, Pydantic, Uvicorn
+- **Frontend:** Streamlit
+- **Judge and query-embedding API:** Google Gemini REST API
+- **Reference retrieval:** Gemini Embedding 2, SQLite vector storage, NumPy cosine similarity
+- **Persistence:** SQLite
+- **PDF generation:** ReportLab
+- **Testing:** pytest, HTTPX, and pypdf
 
-See [`docs/TECHNICAL_DOCUMENTATION.md`](docs/TECHNICAL_DOCUMENTATION.md) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+## Getting started (Windows)
 
-## Setup (Windows Command Prompt)
+### 1. Clone the repository
 
-1. Create and activate a virtual environment:
+```cmd
+git clone https://github.com/sanskarcoder29/ai-response-validation.git
+cd ai-response-validation
+```
+
+### 2. Create and activate a virtual environment
 
 ```cmd
 python -m venv .venv
 .venv\Scripts\activate
 ```
 
-2. Install dependencies:
+### 3. Install dependencies
 
 ```cmd
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-3. Create local configuration:
+### 4. Configure the Gemini API key
 
 ```cmd
 copy .env.example .env
 ```
 
-Edit `.env` locally and set `GEMINI_API_KEY`. Do not share `.env`, screenshots containing the key, or a populated `data/submissions.db`.
+Edit `.env` and set your API key:
 
-4. Build the local reference-vector SQLite index from the included embedding JSONL file:
+```dotenv
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+Never commit or share the populated `.env` file, API keys, or screenshots containing secrets. The repository's `.env.example` is a template; it does not contain a working key.
+
+### 5. Provision the reference knowledge base (RAG)
+
+**The processed benchmark files, generated embedding JSONL, and SQLite vector database are not included in the Git repository.** They are local/generated data assets and are excluded from version control. The RAG path therefore requires the reference index to be provisioned separately.
+
+The runtime retrieval module expects:
+
+```text
+data/processed/reference_vectors.db
+```
+
+To build this SQLite index from an existing embedding file, first place the prepared file at:
+
+```text
+data/processed/reference_embeddings.jsonl
+```
+
+Then run:
 
 ```cmd
 python backend\scripts\build_vector_index.py
 ```
 
-This index-build command is local and does not call the Gemini API. The checked-in source archive includes 2,235 reference embeddings (3,072 dimensions each) in `data/processed/reference_embeddings.jsonl`. The generated `data/processed/reference_vectors.db` is intentionally excluded from the submission archive and can be rebuilt with the command above.
+Building the SQLite index from an existing embedding JSONL file is a local operation and does not call the Gemini API. Obtaining and preprocessing the public benchmark data, or regenerating embeddings when the prepared JSONL file is unavailable, requires the dataset-preparation workflow described in [Dataset documentation](docs/DATASETS.md). Embedding generation and query-time embedding use the Gemini API and may consume quota.
 
-If the embedding JSONL is absent in another copy, follow the dataset/embedding preparation instructions in [`docs/DATASETS.md`](docs/DATASETS.md); embedding generation and query embedding require external Gemini API requests and may consume quota.
+The current local reference corpus was prepared from 817 TruthfulQA records and a 500-record SQuAD pilot, producing 2,235 chunks/embeddings with 3,072 dimensions. The SQuAD pilot contains repeated context-derived chunks; retrieval filters duplicate passages in returned results, but the stored collection itself has not been deduplicated.
 
-## Run the application (two terminals)
+The application can still evaluate a response against a user-supplied source document without using the local RAG index. The no-source retrieval path requires both a provisioned vector index and valid Gemini API configuration.
+
+### 6. Start the application
+
+Run the backend and frontend in **two separate Command Prompt windows**. Keep both windows open while using the application.
 
 **CMD 1 — FastAPI backend:**
-
-Replace the example folder path below with the directory where you extracted the project.
 
 ```cmd
 cd /d "C:\path\to\ai-response-validation"
@@ -77,12 +163,10 @@ cd /d "C:\path\to\ai-response-validation"
 python -m uvicorn backend.app.main:app --reload
 ```
 
-Backend: `http://127.0.0.1:8000`
-Interactive API documentation: `http://127.0.0.1:8000/docs`
+Backend: [http://127.0.0.1:8000](http://127.0.0.1:8000)
+Interactive API documentation: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
 **CMD 2 — Streamlit frontend:**
-
-Use the same project-folder path in the second terminal.
 
 ```cmd
 cd /d "C:\path\to\ai-response-validation"
@@ -90,57 +174,110 @@ cd /d "C:\path\to\ai-response-validation"
 python -m streamlit run frontend\streamlit_app.py
 ```
 
-Frontend: `http://localhost:8501`
+Frontend: [http://localhost:8501](http://localhost:8501)
 
-`python -m streamlit` is the recommended Windows command in the tested setup. Keep CMD 1 and CMD 2 running while using the application.
+Replace `C:\path\to\ai-response-validation` with the directory where you cloned the repository. In the tested Windows setup, `python -m streamlit` is the recommended launch command.
 
 ## CSV batch format
 
-Required headers: `question`, `ai_response`
-Optional headers: `reference_answer`, `source_document`
-Limits: 5 MB and 100 non-empty data rows.
+The batch evaluator accepts a CSV file with these columns:
 
-Valid records are submitted sequentially through `POST /evaluations`; each uses the same four-judge orchestration and persistence path. A live batch can make multiple Gemini API requests and may consume quota.
+| Column | Required | Description |
+|---|---|---|
+| `question` | Yes | Original user question. |
+| `ai_response` | Yes | AI-generated response to evaluate. |
+| `reference_answer` | No | Optional trusted reference answer. |
+| `source_document` | No | Optional supporting source text. |
 
-## Test suite
+- Maximum file size: **5 MB**.
+- Maximum records: **100 non-empty data rows**.
+- Rows are validated and processed sequentially.
+- Invalid rows and individual evaluation failures are retained in the batch result rather than silently discarded.
+- A live batch can make multiple Gemini API requests and may consume quota.
 
-From the project root with the virtual environment active:
+## API endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/health` | Backend health check. |
+| `POST` | `/submissions` | Validate and store a submission without running the judge workflow. |
+| `POST` | `/knowledge-base/search` | Retrieve candidate reference passages. |
+| `POST` | `/evaluations` | Prepare evidence, run the four judges, calculate the verdict, and persist the result. |
+| `GET` | `/evaluations/{evaluation_id}` | Retrieve a saved evaluation. |
+
+Batch processing, batch history, and dashboard queries currently use the shared SQLite storage module from the Streamlit application; they are not separate public FastAPI batch endpoints.
+
+## Run tests
+
+From the project root with the virtual environment activated:
 
 ```cmd
 python -m pytest --cache-clear -q
 ```
 
-Recorded Windows test evidence on 10 December 2026: **221 passed, 1 non-fatal warning**. The warning concerns Starlette's deprecated HTTPX test-client integration. Focused PDF regression tests reported **18 passed**. See [`docs/TEST_AND_EVIDENCE_REGISTER.md`](docs/TEST_AND_EVIDENCE_REGISTER.md).
+The recorded local Windows test run on 10 December 2026 completed with **221 passed and 1 non-fatal warning**. The warning concerned a deprecated Starlette/HTTPX test-client integration; no tests failed. Focused PDF regression tests completed with **18 passed**. See the [test and evidence register](docs/m4_final/01_Documentation/TEST_AND_EVIDENCE_REGISTER.md) for the recorded test scope and live evaluation evidence.
 
-## API endpoints
+## Repository structure
 
-- `GET /health` — backend health.
-- `POST /submissions` — validate and store a submission without running the judge workflow.
-- `POST /knowledge-base/search` — retrieve candidate reference passages.
-- `POST /evaluations` — execute evidence preparation, four judges, verdict calculation, and persistence.
-- `GET /evaluations/{evaluation_id}` — retrieve a saved evaluation.
+```text
+ai-response-validation/
+├── backend/
+│   ├── agents/          # Judge agents, verdict logic, Gemini HTTP helper
+│   ├── app/             # FastAPI routes, orchestration, storage, PDF reports
+│   ├── retrieval/       # Query embedding, vector search, evidence context
+│   └── scripts/         # Dataset processing, chunking, embedding/index tools
+├── benchmarks/          # Benchmark-generation and comparison utilities
+├── data/                # Runtime data directory; generated/local assets excluded
+├── docs/
+│   ├── DATASETS.md
+│   └── m4_final/
+│       ├── 01_Documentation/
+│       ├── 02_Demonstration/
+│       ├── evidence/
+│       └── README_FIRST.txt
+├── frontend/             # Streamlit screens, batch utilities, dashboard
+├── tests/                # Unit, integration, batch, dashboard, PDF, E2E tests
+├── .env.example          # Environment-variable template
+├── .gitignore
+├── requirements.txt
+└── README.md
+```
 
-Batch persistence and dashboard/history queries currently call the local SQLite storage module from the Streamlit application; they are not separate public FastAPI batch endpoints.
+## Project documentation
 
-## Repository map
+- [System architecture](docs/m4_final/01_Documentation/ARCHITECTURE.md)
+- [Technical documentation](docs/m4_final/01_Documentation/TECHNICAL_DOCUMENTATION.md)
+- [Scoring rubric and verdict policy](docs/m4_final/01_Documentation/SCORING_RUBRIC.md)
+- [Dataset sources, attribution, and preparation](docs/DATASETS.md)
+- [Requirement traceability](docs/m4_final/01_Documentation/REQUIREMENT_TRACEABILITY.md)
+- [Test and evidence register](docs/m4_final/01_Documentation/TEST_AND_EVIDENCE_REGISTER.md)
+- [Known limitations and follow-up work](docs/m4_final/01_Documentation/KNOWN_LIMITATIONS.md)
+- [Final project report](docs/m4_final/01_Documentation/FINAL_PROJECT_REPORT.md)
+- [Demonstration runbook](docs/m4_final/02_Demonstration/DEMONSTRATION_RUNBOOK.md)
+- [First-read handover notes](docs/m4_final/README_FIRST.txt)
 
-- `backend/agents/` — four judge agents, Gemini HTTP helper, verdict agent.
-- `backend/app/` — FastAPI entry point, evaluation API, orchestrator, storage, knowledge base, PDF reports, schemas.
-- `backend/retrieval/` — Gemini query embeddings, vector search, retrieval orchestration, evidence context.
-- `backend/scripts/` — dataset, chunk, embedding, and vector-index preparation utilities.
-- `frontend/` — Streamlit interface and batch/dashboard helpers.
-- `tests/` — unit, integration, CSV, dashboard, PDF, and end-to-end tests.
-- `data/` — public dataset snapshots, chunks, and reference embeddings; local databases are generated locally and excluded.
-- `docs/` — milestone reports, technical documents, final report, demonstration runbook, test evidence, and limitations.
+## Security, privacy, and current limitations
 
-## Important limitations
+- Keep API keys in local environment variables or the hosting platform's secret manager. Do not commit `.env` files.
+- Local SQLite submission/evaluation history may contain user-provided inputs and should not be published.
+- The judge workflow depends on Gemini API availability, configured models, rate limits, and quota. A judge failure can produce a partial evaluation while other successful dimension results are retained.
+- The benchmark corpus is a finite pilot, not a comprehensive reference knowledge base. SQuAD context duplication remains in the stored chunk/embedding corpus.
+- The ChatGPT/GPT-6-labelled and Gemini challenge sets are small controlled four-case datasets. Their results are descriptive demonstrations, not statistically representative model rankings.
+- Synthetic batch-size tests used mocked evaluators; live Gemini throughput at those batch sizes has not been established.
+- The application was validated as a local research prototype. Production authentication, authorization, concurrent multi-user workloads, monitoring, backup/retention policies, and deployment hardening have not been verified.
+- PDF output uses a linear, text-first reading order. Formal PDF/UA certification and a formal WCAG audit have not been performed.
 
-- Judge calls and query embedding depend on Gemini API availability, quotas, and the locally configured model.
-- The ChatGPT/GPT-6 and Gemini batch results are controlled challenge-set results, not a statistically representative model leaderboard.
-- One ChatGPT batch record had a Hallucination Judge Pydantic validation error and was correctly recorded as partial; its Accuracy Judge still identified the unsupported numerical claim.
-- A live judge HTTP 503 was observed in a separate test. The system preserves other successful judge results and surfaces the failure.
-- Performance tests at 1/25/50/100 rows used mocked evaluators; live Gemini throughput at those batch sizes was not measured.
-- PDF reports use a linear, text-first reading order; formal PDF/UA certification has not been performed.
-- The SQuAD pilot contains repeated context chunks. Retrieval suppresses duplicate passages in returned results, but the stored chunk/embedding collection remains duplicated.
+For the full list of known limitations and recommended improvements, see [Known limitations](docs/m4_final/01_Documentation/KNOWN_LIMITATIONS.md).
 
-See [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) for the complete list and recommended follow-up work.
+## Dataset attribution
+
+The reference-data workflow uses public benchmark datasets:
+
+- [TruthfulQA on Hugging Face](https://huggingface.co/datasets/domenicrosati/TruthfulQA) — consult the dataset card for its licence and attribution requirements.
+- [SQuAD on Hugging Face](https://huggingface.co/datasets/rajpurkar/squad) — consult the dataset card for its licence and attribution requirements.
+
+Dataset licences are separate from the source-code licence. Preserve the original dataset attribution and comply with each dataset's terms when obtaining or redistributing benchmark data.
+
+## License
+
+The repository includes a `LICENSE` file. See that file for the terms applicable to this project's source code. Third-party benchmark datasets retain their own licences and attribution requirements.
