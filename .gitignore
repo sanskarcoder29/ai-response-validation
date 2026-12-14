@@ -50,3 +50,8 @@ benchmarks/*.pre_*.json
 benchmarks/runs/
 benchmarks/m2_remaining_27_benchmark.json
 benchmarks/m2_remaining_27_ledger.json
+
+# Deployment: include only the RAG reference database
+!data/processed/
+data/processed/*
+!data/processed/reference_vectors.db
