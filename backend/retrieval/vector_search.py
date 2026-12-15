@@ -218,7 +218,8 @@ def search_similar(
 
     try:
 
-        connection = sqlite3.connect(db_path)
+        database_uri = db_path.resolve().as_uri() + "?mode=ro"
+        connection = sqlite3.connect(database_uri, uri=True)
 
         rows = load_reference_vectors(
             connection,
