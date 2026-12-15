@@ -2,6 +2,7 @@
 """SQLite persistence layer for submissions, evaluations, and batch runs."""
 
 import json
+import os
 import sqlite3
 import uuid
 from contextlib import contextmanager
@@ -14,14 +15,80 @@ DATA_DIR = ROOT_DIR / "data"
 DB_PATH = DATA_DIR / "submissions.db"
 
 
-@contextmanager
-def _connect() -> Iterator[sqlite3.Connection]:
-    """Provide a transaction-managed SQLite connection."""
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
+class _PostgresConnection:
+    """Small compatibility adapter for the existing qmark-style SQL calls."""
 
-    connection = sqlite3.connect(DB_PATH)
-    connection.row_factory = sqlite3.Row
-    connection.execute("PRAGMA foreign_keys = ON")
+    def __init__(self, connection: Any) -> None:
+        self._connection = connection
+
+    @staticmethod
+    def _sql(statement: str) -> str:
+        # storage.py uses SQLite-style qmark placeholders. The statements in
+        # this module contain no literal question marks, so this translation is
+        # safe for the current query set.
+        return statement.replace("?", "%s")
+
+    def execute(self, statement: str, parameters: tuple[Any, ...] = ()) -> Any:
+        return self._connection.execute(self._sql(statement), parameters)
+
+    def executemany(
+        self,
+        statement: str,
+        parameters: Any,
+    ) -> Any:
+        return self._connection.cursor().executemany(
+            self._sql(statement),
+            parameters,
+        )
+
+    def commit(self) -> None:
+        self._connection.commit()
+
+    def rollback(self) -> None:
+        self._connection.rollback()
+
+    def close(self) -> None:
+        self._connection.close()
+
+
+@contextmanager
+def _connect() -> Iterator[Any]:
+    """Provide a transaction-managed PostgreSQL or local SQLite connection.
+
+    Set DATABASE_URL to a PostgreSQL URL in hosted environments. When it is
+    absent, local development and the existing SQLite tests keep using the
+    original data/submissions.db file.
+    """
+    database_url = os.getenv("DATABASE_URL", "").strip()
+
+    if database_url:
+        if not database_url.startswith(("postgresql://", "postgres://")):
+            raise RuntimeError(
+                "DATABASE_URL must be a PostgreSQL connection URL."
+            )
+        try:
+            import psycopg
+            from psycopg.rows import dict_row
+        except ImportError as exc:
+            raise RuntimeError(
+                "PostgreSQL storage requires psycopg. Install the project requirements."
+            ) from exc
+
+        if database_url.startswith("postgres://"):
+            database_url = "postgresql://" + database_url[len("postgres://"):]
+
+        raw_connection = psycopg.connect(
+            database_url,
+            row_factory=dict_row,
+            connect_timeout=10,
+        )
+        connection = _PostgresConnection(raw_connection)
+    else:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        sqlite_connection = sqlite3.connect(DB_PATH)
+        sqlite_connection.row_factory = sqlite3.Row
+        sqlite_connection.execute("PRAGMA foreign_keys = ON")
+        connection = sqlite_connection
 
     try:
         yield connection
